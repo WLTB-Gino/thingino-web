@@ -13,4 +13,3 @@ admin = Admin.find_or_initialize_by(email: "admin@thingino.com")
 admin.password = "admin123"
 admin.password_confirmation = "admin123"
 admin.save!
-

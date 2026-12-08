@@ -35,6 +35,6 @@ module BootstrapHelper
   end
 
   def page_header(title)
-    render 'bootstrap/page_header', locals: { title: title }
+    render "bootstrap/page_header", locals: { title: title }
   end
 end

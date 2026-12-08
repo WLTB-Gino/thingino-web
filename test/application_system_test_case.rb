@@ -2,6 +2,19 @@ require "open3"
 require "timeout"
 require "test_helper"
 
+# Chrome 158+ rejects the wildcard origin that Capybara 3.40 passes to
+# Storage.clearDataForOrigin when resetting a session. Cookies and storage for
+# the visited origin are cleared before the page navigates to about:blank, so
+# skipping this last CDP call only loses nothing for the tests.
+module CapybaraWildcardOriginFallback
+  def reset!
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError => e
+    raise unless e.message.include?("is not a valid URL")
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(CapybaraWildcardOriginFallback)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   def self.sanitize_broken_chromedriver!
     path_entries = ENV.fetch("PATH", "").split(File::PATH_SEPARATOR)

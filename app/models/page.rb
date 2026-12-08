@@ -11,8 +11,8 @@ class Page < ApplicationRecord
   validates :slug, presence: true, uniqueness: { case_sensitive: false }
 
   def set_default_category
-    Category.find_or_create_by(name: 'General') unless Category.exists?(name: 'General')
-    self.category ||= Category.find_by(name: 'General')
+    Category.find_or_create_by(name: "General") unless Category.exists?(name: "General")
+    self.category ||= Category.find_by(name: "General")
   end
 
   def to_param
