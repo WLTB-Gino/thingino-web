@@ -1,0 +1,159 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 4,
+      "fingerprint": "1639d79ea18232ce042da4151bba657f705d8c674c46d4c0a0d96dcc4b0ee787",
+      "check_name": "LinkToHref",
+      "message": "Potentially unsafe model attribute in `link_to` href",
+      "file": "app/views/admin/cameras/_camera.html.erb",
+      "line": 44,
+      "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
+      "code": "link_to(\"#{(Unresolved Model).new.branch_label} \\u00B7 #{(Unresolved Model).new.release_tag}\", (Unresolved Model).new.download_url, :target => \"_blank\", :rel => \"noopener\")",
+      "render_path": [
+        {
+          "type": "controller",
+          "class": "Admin::CamerasController",
+          "method": "show",
+          "line": 41,
+          "file": "app/controllers/admin/cameras_controller.rb",
+          "rendered": {
+            "name": "admin/cameras/show",
+            "file": "app/views/admin/cameras/show.html.erb"
+          }
+        },
+        {
+          "type": "template",
+          "name": "admin/cameras/show",
+          "line": 5,
+          "file": "app/views/admin/cameras/show.html.erb",
+          "rendered": {
+            "name": "admin/cameras/_camera",
+            "file": "app/views/admin/cameras/_camera.html.erb"
+          }
+        }
+      ],
+      "location": {
+        "type": "template",
+        "template": "admin/cameras/_camera"
+      },
+      "user_input": "(Unresolved Model).new.download_url",
+      "confidence": "Weak",
+      "cwe_id": [
+        79
+      ],
+      "note": "href is https-only (constant GitHub release base, or FirmwareBuild#download_url validated as http(s)); a javascript: scheme cannot reach it."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 4,
+      "fingerprint": "54f054e8da2d8346be62e19acf296e8065e6c62699f537f0ab54125add9c948f",
+      "check_name": "LinkToHref",
+      "message": "Potentially unsafe model attribute in `link_to` href",
+      "file": "app/views/cameras/_details.html.erb",
+      "line": 62,
+      "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
+      "code": "link_to(Camera.find(params[:id]).firmware_link, Camera.find(params[:id]).firmware_url)",
+      "render_path": [
+        {
+          "type": "controller",
+          "class": "CamerasController",
+          "method": "show",
+          "line": 30,
+          "file": "app/controllers/cameras_controller.rb",
+          "rendered": {
+            "name": "cameras/_modal",
+            "file": "app/views/cameras/_modal.html.erb"
+          }
+        },
+        {
+          "type": "template",
+          "name": "cameras/_modal",
+          "line": 9,
+          "file": "app/views/cameras/_modal.html.erb",
+          "rendered": {
+            "name": "cameras/_details",
+            "file": "app/views/cameras/_details.html.erb"
+          }
+        }
+      ],
+      "location": {
+        "type": "template",
+        "template": "cameras/_details"
+      },
+      "user_input": "Camera.find(params[:id]).firmware_url",
+      "confidence": "Weak",
+      "cwe_id": [
+        79
+      ],
+      "note": "href is https-only (constant GitHub release base, or FirmwareBuild#download_url validated as http(s)); a javascript: scheme cannot reach it."
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "d4f5be3d00abe0f1080be15f2d9794f29b413e822bc31ee3c51078f13c4766f8",
+      "check_name": "SendFile",
+      "message": "Parameter value used in file name",
+      "file": "app/controllers/talks_controller.rb",
+      "line": 34,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(Rails.root.join(\"shared\", \"audio\").join(\"#{Digest::SHA256.hexdigest(params[:q].to_s.gsub(/[^0-9a-z:. ]/i, \"\").strip)}.opus\"), :filename => \"speech.opus\", :type => \"application/octet-stream\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "TalksController",
+        "method": "say"
+      },
+      "user_input": "params[:q].to_s.gsub(/[^0-9a-z:. ]/i, \"\").strip",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "served path is a SHA-256 digest of sanitized text under Rails.root/shared/audio, with a containment check; no user-controlled path segments reach send_file."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 4,
+      "fingerprint": "f0a1e9ff7df77409d166d926fbb9de00ac4a2b13c30828bd3549ada128ce80b2",
+      "check_name": "LinkToHref",
+      "message": "Potentially unsafe model attribute in `link_to` href",
+      "file": "app/views/cameras/_details.html.erb",
+      "line": 52,
+      "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
+      "code": "link_to((Unresolved Model).new.download_url, :class => (\"btn btn-sm #{if (Unresolved Model).new.stable? then\n  \"btn-primary\"\nelse\n  \"btn-outline-secondary\"\nend}\"), :title => (\"Built from #{(Unresolved Model).new.release_tag}\"))",
+      "render_path": [
+        {
+          "type": "controller",
+          "class": "CamerasController",
+          "method": "show",
+          "line": 30,
+          "file": "app/controllers/cameras_controller.rb",
+          "rendered": {
+            "name": "cameras/_modal",
+            "file": "app/views/cameras/_modal.html.erb"
+          }
+        },
+        {
+          "type": "template",
+          "name": "cameras/_modal",
+          "line": 9,
+          "file": "app/views/cameras/_modal.html.erb",
+          "rendered": {
+            "name": "cameras/_details",
+            "file": "app/views/cameras/_details.html.erb"
+          }
+        }
+      ],
+      "location": {
+        "type": "template",
+        "template": "cameras/_details"
+      },
+      "user_input": "(Unresolved Model).new.download_url",
+      "confidence": "Weak",
+      "cwe_id": [
+        79
+      ],
+      "note": "href is https-only (constant GitHub release base, or FirmwareBuild#download_url validated as http(s)); a javascript: scheme cannot reach it."
+    }
+  ]
+}

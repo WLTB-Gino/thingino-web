@@ -1,0 +1,58 @@
+<% if @cameras.any? %>
+  <p class="text-muted">
+    <% if @filters_applied %>
+      <%= pluralize(@cameras.count, "camera") %> matched.
+    <% else %>
+      <%= pluralize(@cameras.count, "camera") %> total.
+    <% end %>
+    <%= link_to "Filter cameras", "#filterOffcanvas", data: { bs_toggle: "offcanvas" }, role: "button", aria: { controls: "filterOffcanvas" } %>
+  </p>
+<% end %>
+
+<% if @filters_applied %>
+  <div class="applied-filters alert alert-info mb-3">
+    <p class="mb-1">Applied filters:
+    <% @applied_filter_parameters.each do |label, value| %>
+      <span class="text-info applied-filter-param" title="<%= label %>">
+        <b><%= value %></b>
+      </span>
+    <% end %>
+    </p>
+    <p class="mb-0"><%= link_to "Clear filters", cameras_path %></p>
+  </div>
+<% end %>
+
+<% if @cameras.any? %>
+  <% eager_image_count = 12 %>
+  <div id="cameras" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-2">
+    <% @cameras.each_with_index do |camera, index| %>
+      <div class="col">
+        <div class="card <%= camera.css %>">
+          <%= image_tag camera_image_src(camera, width: 256, height: 256),
+            class: "card-img-top p-4 img-fluid",
+            alt: camera.full_name,
+            width: 256,
+            height: 256,
+            loading: index < eager_image_count ? "eager" : "lazy",
+            decoding: index < eager_image_count ? "auto" : "async",
+            fetchpriority: index.zero? ? "high" : "auto" %>
+          <div class="card-body x-small position-relative">
+            <h2 class="fs-6 card-title card-marquee pe-4">
+              <%= link_to "#{camera.manufacturer} #{camera.model} #{camera.variant}", camera_path(camera), class: "fw-bold camera-modal-link card-marquee__content", data: { url: camera_path(camera) } %>
+            </h2>
+            <%= link_to camera_path(camera), class: "position-absolute top-0 end-0 p-2 text-secondary camera-page-link", title: "Open full page", style: "z-index:2;" do %>
+              <i class="bi bi-box-arrow-up-right"></i>
+            <% end %>
+            <h3 class="fs-7 card-subtitle mb-2 small card-marquee">
+              <span class="card-marquee__content"><%= camera.hardware %></span>
+            </h3>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="alert alert-warning" role="alert">
+    No cameras matched the selected limiter values.
+  </div>
+<% end %>

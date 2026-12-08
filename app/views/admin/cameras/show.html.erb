@@ -1,0 +1,17 @@
+<% content_for :title, @camera.full_name %>
+
+<%= image_tag camera_image_src(@camera), class: "img-fluid mb-3", style: "max-width: 320px", alt: @camera.full_name %>
+
+<%= render @camera %>
+
+<div class="d-flex gap-3 mt-4 flex-wrap">
+  <%= link_to "Back to cameras", admin_cameras_path, class: "btn btn-primary" %>
+  <%= link_to "Edit this camera", edit_admin_camera_path(@camera), class: "btn btn-warning" %>
+  <% if @camera.pending_review? %>
+    <%= link_to "Review in edit form", edit_admin_camera_path(@camera), class: "btn btn-outline-warning" %>
+  <% end %>
+  <%= link_to "Diagrams (#{@camera.module_diagrams.count})", admin_camera_module_diagrams_path(@camera), class: "btn btn-info" %>
+  <%= button_to "Destroy this camera", admin_camera_path(@camera), method: :delete, class: "btn btn-danger" %>
+  <%= link_to "Clone this camera", new_admin_camera_path(from: @camera), class: "btn btn-primary" %>
+</div>
+

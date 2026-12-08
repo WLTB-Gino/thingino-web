@@ -1,0 +1,33 @@
+<h1>Module Diagrams for <%= @camera.full_name %></h1>
+
+<p><%= link_to "Back to Camera", admin_camera_path(@camera), class: "btn btn-outline-secondary btn-sm mb-3" %></p>
+
+<% if @module_diagrams.any? %>
+  <div class="row">
+    <% @module_diagrams.each do |diagram| %>
+      <div class="col-md-6 mb-4">
+        <div class="card admin-camera-form border-0 shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="card-title"><%= diagram.title %></h5>
+            <% if diagram.description.present? %>
+              <p class="small"><%= diagram.description %></p>
+            <% end %>
+            <% if diagram.image.attached? %>
+              <%= image_tag diagram.image, class: "img-fluid rounded mb-2", style: "max-height: 200px;" %>
+            <% end %>
+            <p class="small text-muted mb-1"><%= pluralize(diagram.pinpoints.size, "pinpoint") %></p>
+            <div class="d-flex gap-2 mt-2">
+              <%= link_to "Edit", edit_admin_camera_module_diagram_path(@camera, diagram), class: "btn btn-sm btn-warning" %>
+              <%= button_to "Delete", admin_camera_module_diagram_path(@camera, diagram), method: :delete,
+                    class: "btn btn-sm btn-danger", form: { data: { turbo_confirm: "Are you sure?" } } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="alert alert-secondary">No diagrams yet.</div>
+<% end %>
+
+<%= link_to "New Diagram", new_admin_camera_module_diagram_path(@camera), class: "btn btn-primary" %>

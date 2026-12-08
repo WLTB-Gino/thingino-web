@@ -1,0 +1,105 @@
+<article>
+  <header id="top-logo-hero" class="top-logo-hero">
+    <%= image_tag "logo.svg", alt: "Thingino", class: "top-logo-hero__logo", width: 560, height: 150, fetchpriority: "high" %>
+    <p class="top-logo-hero__tagline mb-5">Firmware for Cameras with Ingenic SoC</p>
+
+    <div class="col text-center d-flex flex-wrap justify-content-center gap-2 mb-2">
+      <a class="btn btn-secondary" href="https://github.com/themactep/thingino-firmware" target="_blank" title="Sources on GitHub">
+        <i class="bi bi-github me-0 me-xl-2"></i><span class="d-none d-xl-inline">GitHub</span></a>
+      <a class="btn btn-secondary" href="https://image-builder.thingino.com/" target="_blank" title="Image builder">
+        <i class="bi bi-wrench-adjustable-circle me-0 me-xl-2"></i><span class="d-none d-xl-inline">Image Builder</span></a>
+      <a class="btn btn-secondary" href="https://discord.gg/bw8AVjS4ZZ" target="_blank" title="Discord Server">
+        <i class="bi bi-discord me-0 me-xl-2"></i><span class="d-none d-xl-inline">Discord</span></a>
+      <a class="btn btn-secondary" href="https://t.me/thingino" target="_blank" title="Telegram Group">
+        <i class="bi bi-telegram me-0 me-xl-2"></i><span class="d-none d-xl-inline">Telegram</span></a>
+      <a class="btn btn-secondary" href="https://github.com/themactep/thingino-firmware/wiki" target="_blank" title="Project Wiki">
+        <i class="bi bi-book-fill me-0 me-xl-2"></i><span class="d-none d-xl-inline">Wiki</span></a>
+      <a class="btn btn-secondary" href="https://github.com/themactep/thingino-firmware/issues" target="_blank" title="Report an issue">
+        <i class="bi bi-bug-fill me-0 me-xl-2"></i><span class="d-none d-xl-inline">Issues</span></a>
+      <a class="btn btn-secondary" href="#" onclick="welcome();return false" title="Play audio: Benvenuti a Thingino!">
+        <i class="bi bi-soundwave me-0 me-xl-2"></i><span class="d-none d-xl-inline">Listen</span></a>
+      <a class="btn btn-secondary" href="/installation" title="Installation">
+        <i class="bi bi-info-circle me-0 me-xl-2"></i><span class="d-none d-xl-inline">Install</span></a>
+      <a class="btn btn-secondary" href="https://github.com/themactep/thingino-firmware/wiki/Unbricking" target="_blank" title="Unbricking">
+        <i class="bi bi-info-circle me-0 me-xl-2"></i><span class="d-none d-xl-inline">Unbrick</span></a>
+
+      <audio id="audio" src="/a/benvenuti-a-thingino.mp3" class="invisible"></audio>
+      <script>
+        function welcome() {
+          document.querySelector("#audio").play();
+        }
+      </script>
+    </div>
+  </header>
+
+  <h2>Supported Cameras</h2>
+
+  <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel" role="dialog">
+    <%= bootstrap_form_for :filter, url: filter_cameras_path, method: :post, html: { id: "camera-filter-form", class: "h-100 d-flex flex-column" } do |form| %>
+      <div class="offcanvas-header filter-offcanvas-header sticky-top bg-dark border-bottom border-secondary-subtle">
+        <h3 class="offcanvas-title" id="filterOffcanvasLabel">Filter Cameras</h3>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <%= link_to "Clear", cameras_path, id: "camera-filter-clear", class: "btn btn-outline-warning btn-sm" %>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+      </div>
+
+      <div class="offcanvas-body">
+        <% selected_soc = Array(params.dig(:filter, :soc)).map(&:to_s) %>
+        <% selected_image_sensors = Array(params.dig(:filter, :image_sensor)).map(&:to_s) %>
+        <% selected_wireless_modules = Array(params.dig(:filter, :wireless_module)).map(&:to_s) %>
+        <% soc_options = all_soc %>
+        <% image_sensor_options = all_image_sensors %>
+        <% wireless_module_options = all_wireless_modules %>
+
+        <div class="mb-3">
+          <label class="form-label">SoC</label>
+          <div class="filter-checkbox-list filter-checkbox-list-soc filter-checkbox-list--three gap-1 small">
+            <% soc_options.each_with_index do |soc, index| %>
+              <% input_id = "filter_soc_#{index}" %>
+              <% soc_disabled = !selected_soc.include?(soc) && !@available_filter_options[:soc].include?(soc) %>
+              <div class="form-check <%= "filter-option-disabled" if soc_disabled %>">
+                <%= check_box_tag "filter[soc][]", soc, selected_soc.include?(soc), id: input_id, class: "form-check-input", disabled: soc_disabled %>
+                <%= label_tag input_id, soc, class: "form-check-label #{'text-secondary opacity-50' if soc_disabled}" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Image sensor</label>
+          <div class="filter-checkbox-list filter-checkbox-list--three gap-1 small">
+            <% image_sensor_options.each_with_index do |image_sensor, index| %>
+              <% input_id = "filter_image_sensor_#{index}" %>
+              <% image_sensor_disabled = !selected_image_sensors.include?(image_sensor) && !@available_filter_options[:image_sensor].include?(image_sensor) %>
+              <div class="form-check <%= "filter-option-disabled" if image_sensor_disabled %>">
+                <%= check_box_tag "filter[image_sensor][]", image_sensor, selected_image_sensors.include?(image_sensor), id: input_id, class: "form-check-input", disabled: image_sensor_disabled %>
+                <%= label_tag input_id, image_sensor, class: "form-check-label #{'text-secondary opacity-50' if image_sensor_disabled}" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Wireless module</label>
+          <div class="filter-checkbox-list filter-checkbox-list--two gap-1 small">
+            <% wireless_module_options.each_with_index do |wireless_module, index| %>
+              <% input_id = "filter_wireless_module_#{index}" %>
+              <% wireless_disabled = !selected_wireless_modules.include?(wireless_module) && !@available_filter_options[:wireless_module].include?(wireless_module) %>
+              <div class="form-check <%= "filter-option-disabled" if wireless_disabled %>">
+                <%= check_box_tag "filter[wireless_module][]", wireless_module, selected_wireless_modules.include?(wireless_module), id: input_id, class: "form-check-input", disabled: wireless_disabled %>
+                <%= label_tag input_id, wireless_module, class: "form-check-label #{'text-secondary opacity-50' if wireless_disabled}" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <%= form.text_field :text, value: params[:filter]&.[](:text), class: "form-control", placeholder: "text" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div id="camera-filter-results">
+    <%= render partial: "results" %>
+  </div>
+</article>

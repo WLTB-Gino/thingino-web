@@ -1,0 +1,28 @@
+<div class="modal fade" id="cameraModal-<%= camera.id %>" tabindex="-1" aria-labelledby="cameraModalLabel-<%= camera.id %>" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content text-bg-dark">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cameraModalLabel-<%= camera.id %>"><%= camera.full_name %></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <%= render partial: "details", locals: { camera: camera } %>
+
+        <% if camera.module_diagrams.any? %>
+          <hr>
+          <h6 class="text-orange">Module Illustrations</h6>
+          <p class="small text-muted">This camera has <%= pluralize(camera.module_diagrams.count, "interactive diagram") %> with pinpointed ports and connectors.</p>
+          <% camera.module_diagrams.each do |diagram| %>
+            <p class="mb-1 small"><strong><%= diagram.title %></strong>
+              <% if diagram.description.present? %><br><%= diagram.description %><% end %>
+            </p>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="modal-footer d-flex justify-content-between">
+        <%= link_to "Open full page with interactive diagrams →", camera_path(camera), class: "btn btn-outline-warning btn-sm" %>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

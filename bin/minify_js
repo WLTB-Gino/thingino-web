@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Quick script to minify local JS files using terser
+
+# Ensure terser is available
+if ! command -v npx &> /dev/null; then
+    echo "Node.js (npx) is required to run terser."
+    exit 1
+fi
+
+echo "Minifying JS files..."
+for f in app/assets/javascripts/*.js; do
+  if [[ $f != *.min.js ]]; then
+    echo "Minifying $f -> ${f%.js}.min.js"
+    npx terser "$f" -c -m -o "${f%.js}.min.js"
+  fi
+done
+echo "Done!"

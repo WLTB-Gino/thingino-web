@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <title><%= content_for(:title).present? ? "#{content_for(:title)} · Thingino Admin" : "Thingino Admin" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+
+  <body class="admin-layout">
+    <a class="visually-hidden-focusable admin-skip-link" href="#admin-content">Skip to content</a>
+
+    <div class="admin-shell">
+      <aside class="admin-sidebar admin-sidebar--desktop d-none d-lg-flex">
+        <div class="admin-sidebar__content">
+          <%= link_to admin_root_path, class: "admin-brand" do %>
+            <%= image_tag "logo.svg", alt: "Thingino", class: "admin-brand__logo" %>
+            <span class="admin-brand__tag">Admin</span>
+          <% end %>
+
+          <%= render "layouts/admin_nav" %>
+          <%= render "layouts/admin_account" %>
+        </div>
+      </aside>
+
+      <div class="offcanvas offcanvas-start admin-sidebar-offcanvas d-lg-none" tabindex="-1" id="adminMobileNav" aria-labelledby="adminMobileNavLabel">
+        <div class="offcanvas-header">
+          <h2 class="offcanvas-title h6 mb-0" id="adminMobileNavLabel">Thingino Admin</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation"></button>
+        </div>
+        <div class="offcanvas-body admin-sidebar__content">
+          <%= render "layouts/admin_nav" %>
+          <%= render "layouts/admin_account" %>
+        </div>
+      </div>
+
+      <div class="admin-main">
+        <% page_title = content_for(:title).presence || controller.controller_name.humanize %>
+        <header class="admin-topbar">
+          <button class="btn admin-menu-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminMobileNav" aria-controls="adminMobileNav" aria-label="Open navigation">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="admin-topbar__crumbs">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><%= link_to "Admin", admin_root_path %></li>
+              <li class="breadcrumb-item active" aria-current="page"><%= page_title %></li>
+            </ol>
+          </nav>
+
+          <div class="admin-topbar__actions">
+            <%= link_to root_path, class: "btn btn-sm btn-outline-light", target: "_blank", rel: "noopener" do %>
+              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+              <span class="d-none d-sm-inline">View site</span>
+            <% end %>
+          </div>
+        </header>
+
+        <main id="admin-content" class="admin-content" tabindex="-1">
+          <% if notice.present? %>
+            <div class="alert alert-success alert-dismissible fade show admin-flash" role="status">
+              <%= notice %>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          <% end %>
+          <% if alert.present? %>
+            <div class="alert alert-danger alert-dismissible fade show admin-flash" role="alert">
+              <%= alert %>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          <% end %>
+
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  </body>
+</html>

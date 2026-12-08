@@ -1,0 +1,23 @@
+<%= bootstrap_form_for [:admin, page] do |form| %>
+  <div class="admin-camera-form card border-0 shadow-sm">
+    <div class="card-body">
+      <h2 class="h5 mb-3">Page Metadata</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <%= form.text_field :title, required: true, help: "Displayed as page heading and browser title." %>
+        </div>
+        <div class="col-md-6">
+          <%= form.text_field :slug, label: "URL name", required: true, help: "Used in URL as /pages/url-name." %>
+        </div>
+      </div>
+
+      <h2 class="h5 mb-3">Body</h2>
+      <%= form.text_area :content, label: "Body (Markdown)", rows: 18, required: true %>
+
+      <div class="d-flex gap-2 mt-3">
+        <%= form.submit class: "btn btn-primary" %>
+        <%= link_to "Cancel", admin_pages_path, class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  </div>
+<% end %>

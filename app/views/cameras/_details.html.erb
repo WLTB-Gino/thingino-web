@@ -1,0 +1,69 @@
+<div class="row">
+  <div class="col" style="max-width: 320px">
+    <%= image_tag camera_image_src(camera, width: 320, height: 320),
+      class: "p-4 img-fluid",
+      alt: camera.full_name,
+      width: 320,
+      height: 320,
+      loading: "lazy",
+      decoding: "async" %>
+  </div>
+  <div class="col">
+    <dl id="<%= dom_id camera %>" class="camera-specs">
+      <dt>Manufacturer:</dt>
+      <dd><%= or_na camera.manufacturer %></dd>
+
+      <dt>Model:</dt>
+      <dd><%= or_na camera.model %></dd>
+
+      <dt>Variant:</dt>
+      <dd><%= or_na camera.variant %></dd>
+
+      <dt>Soc:</dt>
+      <dd><%= or_na camera.soc %></dd>
+
+      <dt>Image sensor:</dt>
+      <dd><%= or_na camera.image_sensor %></dd>
+
+      <dt>Wireless module:</dt>
+      <dd><%= or_na camera.wireless_module %></dd>
+
+      <dt>Ethernet:</dt>
+      <dd><%= or_na camera.ethernet %></dd>
+
+      <dt>Secure boot:</dt>
+      <dd><%= or_na camera.secure_boot %></dd>
+
+      <dt>Cloner mode:</dt>
+      <dd><%= or_na camera.cloner_mode %></dd>
+
+      <dt>Description:</dt>
+      <dd><%= or_na camera.description %></dd>
+
+      <dt>Installation:</dt>
+      <dd><%= or_na camera.installation %></dd>
+
+      <dt>Firmware:</dt>
+      <dd>
+        <% builds = camera.firmware_builds.ordered.to_a %>
+        <% if builds.any? %>
+          <div class="firmware-downloads d-flex flex-wrap gap-2">
+            <% builds.each do |build| %>
+              <%= link_to build.download_url,
+                class: "btn btn-sm #{build.stable? ? 'btn-primary' : 'btn-outline-secondary'}",
+                title: "Built from #{build.release_tag}" do %>
+                <i class="bi bi-download" aria-hidden="true"></i>
+                <%= build.branch_label %>
+                <span class="badge ms-1 <%= build.stable? ? 'text-bg-light' : 'text-bg-secondary' %>"><%= build.channel %></span>
+              <% end %>
+            <% end %>
+          </div>
+        <% elsif camera.firmware_link.present? %>
+          <%= link_to camera.firmware_link, camera.firmware_url %>
+        <% else %>
+          n/a
+        <% end %>
+      </dd>
+    </dl>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<div class="admin-sidebar__footer">
+  <% if admin_signed_in? %>
+    <div class="admin-user">
+      <span class="admin-user__avatar" aria-hidden="true"><%= admin_initial(current_admin.email) %></span>
+      <span class="admin-user__meta-wrap">
+        <span class="admin-user__name"><%= current_admin.email %></span>
+        <span class="admin-user__meta">Administrator</span>
+      </span>
+    </div>
+    <%= button_to "Sign out", destroy_admin_session_path, method: :delete, class: "btn btn-sm btn-outline-light w-100", form_class: "m-0" %>
+  <% else %>
+    <div class="admin-user">
+      <span class="admin-user__avatar" aria-hidden="true">D</span>
+      <span class="admin-user__meta-wrap">
+        <span class="admin-user__name">Development mode</span>
+        <span class="admin-user__meta">Authentication bypassed</span>
+      </span>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,56 @@
+<dl id="<%= dom_id camera %>" class="camera-specs">
+  <dt>Manufacturer:</dt>
+  <dd><%= camera.manufacturer %></dd>
+
+  <dt>Model:</dt>
+  <dd><%= camera.model %></dd>
+
+  <dt>Variant:</dt>
+  <dd><%= camera.variant %></dd>
+
+  <dt>Soc:</dt>
+  <dd><%= camera.soc %></dd>
+
+  <dt>Image sensor:</dt>
+  <dd><%= camera.image_sensor %></dd>
+
+  <dt>Wireless module:</dt>
+  <dd><%= camera.wireless_module %></dd>
+
+  <dt>Ethernet:</dt>
+  <dd><%= camera.ethernet %></dd>
+
+  <dt>Secure boot:</dt>
+  <dd><%= camera.secure_boot %></dd>
+
+  <dt>Cloner mode:</dt>
+  <dd><%= camera.cloner_mode %></dd>
+
+  <dt>Description:</dt>
+  <dd><%= camera.description %></dd>
+
+  <dt>Installation:</dt>
+  <dd><%= camera.installation %></dd>
+
+  <dt>Firmware link:</dt>
+  <dd><%= camera.firmware_link %></dd>
+
+  <dt>Firmware builds:</dt>
+  <dd>
+    <% if camera.firmware_builds.any? %>
+      <ul class="list-unstyled mb-0">
+        <% camera.firmware_builds.ordered.each do |build| %>
+          <li>
+            <%= link_to "#{build.branch_label} · #{build.release_tag}", build.download_url, target: "_blank", rel: "noopener" %>
+            <span class="text-muted small">(<%= build.channel %>)</span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <span class="text-muted">No synced builds yet</span>
+    <% end %>
+  </dd>
+
+  <dt>Review status:</dt>
+  <dd><%= camera.review_status.humanize %></dd>
+</dl>

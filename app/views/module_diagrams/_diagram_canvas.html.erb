@@ -1,0 +1,242 @@
+<%# Interactive diagram canvas with SVG overlay — used on public camera show page %>
+<% if diagram.image.attached? %>
+  <div class="module-diagram" data-module-diagram
+       data-module-diagram-pinpoints="<%= (diagram.pinpoints || []).to_json %>">
+    <div class="row row-cols-2 g-3">
+      <div class="col">
+        <div class="module-diagram-container">
+          <%= image_tag diagram.image,
+                class: "module-diagram-image",
+                alt: diagram.title,
+                data: { module_diagram_target: "image" } %>
+          <svg class="module-diagram-overlay"
+               data-module-diagram-target="svg"
+               xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="module-diagram-tooltip" data-module-diagram-target="tooltip"></div>
+        </div>
+      </div>
+      <div class="col">
+        <% if diagram.pinpoints.any? %>
+          <div class="small">
+            <div class="fw-semibold mb-2">Quick reference:</div>
+            <ul class="list-unstyled mb-0">
+              <% diagram.pinpoints.each do |p| %>
+                <li class="mb-1" data-quick-ref="<%= p["id"] %>" style="cursor:pointer;">
+                  <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:<%= p["color"] || "#ff8800" %>;margin-right:6px;border:2px solid rgba(255,255,255,0.5);"></span>
+                  <%= p["label"].presence || "(unnamed)" %>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="module-diagram-detail mt-3" data-module-diagram-target="detailPanel">
+      <div class="detail-title" data-module-diagram-target="detailTitle">Click a pinpoint</div>
+      <div class="detail-body text-muted" data-module-diagram-target="detailBody">
+        Select a highlighted port or connector on the diagram to see details.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      function initDiagram(root) {
+        var image = root.querySelector("[data-module-diagram-target='image']");
+        var svg = root.querySelector("[data-module-diagram-target='svg']");
+        var tooltip = root.querySelector("[data-module-diagram-target='tooltip']");
+        var detailPanel = root.querySelector("[data-module-diagram-target='detailPanel']");
+        var detailTitle = root.querySelector("[data-module-diagram-target='detailTitle']");
+        var detailBody = root.querySelector("[data-module-diagram-target='detailBody']");
+        var container = root.querySelector(".module-diagram-container");
+
+        if (!image || !svg || !container) return;
+
+        var pinpoints = [];
+        try {
+          pinpoints = JSON.parse(root.getAttribute("data-module-diagram-pinpoints") || "[]");
+        } catch(e) { console.warn("Failed to parse pinpoints JSON", e); }
+
+        function renderPinpoints() {
+          var rect = image.getBoundingClientRect();
+          var w = rect.width, h = rect.height;
+          if (w === 0 || h === 0) return;
+
+          svg.setAttribute("width", w);
+          svg.setAttribute("height", h);
+          svg.style.width = w + "px";
+          svg.style.height = h + "px";
+          svg.innerHTML = "";
+
+          pinpoints.forEach(function(p) {
+            var px = (parseFloat(p.x) / 100) * w;
+            var py = (parseFloat(p.y) / 100) * h;
+            var color = p.color || "#ff8800";
+            var r = 14;
+
+            var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            g.setAttribute("class", "md-pinpoint");
+            g.setAttribute("data-pid", p.id);
+            g.style.cursor = "pointer";
+
+            // Glow ring
+            var glow = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            glow.setAttribute("cx", px); glow.setAttribute("cy", py);
+            glow.setAttribute("r", r); glow.setAttribute("fill", "none");
+            glow.setAttribute("stroke", color); glow.setAttribute("stroke-width", "2");
+            glow.setAttribute("opacity", "0");
+            glow.classList.add("md-glow");
+            g.appendChild(glow);
+
+            // Dot
+            var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            dot.setAttribute("cx", px); dot.setAttribute("cy", py);
+            dot.setAttribute("r", r / 2); dot.setAttribute("fill", color);
+            dot.setAttribute("stroke", "#fff"); dot.setAttribute("stroke-width", "2");
+            dot.classList.add("md-dot");
+            g.appendChild(dot);
+
+            // Pulse ring
+            var pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            pulse.setAttribute("cx", px); pulse.setAttribute("cy", py);
+            pulse.setAttribute("r", r / 2); pulse.setAttribute("fill", "none");
+            pulse.setAttribute("stroke", color); pulse.setAttribute("stroke-width", "2");
+            pulse.style.display = "none";
+            pulse.classList.add("md-pulse");
+            g.appendChild(pulse);
+
+            // Invisible hit area (larger click target)
+            var hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            hit.setAttribute("cx", px); hit.setAttribute("cy", py);
+            hit.setAttribute("r", r + 2); hit.setAttribute("fill", "transparent");
+            g.appendChild(hit);
+
+            // Events
+            g.addEventListener("mouseenter", function(e) { showTooltip(e, p); });
+            g.addEventListener("mouseleave", hideTooltip);
+            g.addEventListener("mousemove", moveTooltip);
+            g.addEventListener("click", function() { showDetail(p); });
+
+            svg.appendChild(g);
+          });
+        }
+
+        function showTooltip(e, p) {
+          tooltip.textContent = p.label || "(unnamed)";
+          tooltip.classList.add("visible");
+          // Show glow + pulse on hovered dot only
+          var g = e.target.closest("g");
+          if (g) {
+            var glow = g.querySelector(".md-glow");
+            var pulse = g.querySelector(".md-pulse");
+            if (glow) glow.setAttribute("opacity", "0.7");
+            if (pulse) pulse.style.display = "";
+          }
+        }
+
+        function moveTooltip(e) {
+          var cr = container.getBoundingClientRect();
+          tooltip.style.left = (e.clientX - cr.left + 16) + "px";
+          tooltip.style.top = (e.clientY - cr.top - 32) + "px";
+        }
+
+        function hideTooltip() {
+          tooltip.classList.remove("visible");
+          // Hide all glows and pulses
+          svg.querySelectorAll(".md-glow").forEach(function(el) { el.setAttribute("opacity", "0"); });
+          svg.querySelectorAll(".md-pulse").forEach(function(el) { el.style.display = "none"; });
+        }
+
+        function showDetail(p) {
+          if (detailTitle) detailTitle.textContent = p.label || "(unnamed)";
+          if (detailBody) detailBody.textContent = p.description || "No additional details.";
+          if (detailPanel) detailPanel.classList.add("active");
+          // Highlight the clicked pinpoint
+          svg.querySelectorAll(".md-glow").forEach(function(el) { el.setAttribute("opacity", "0"); });
+          svg.querySelectorAll(".md-pulse").forEach(function(el) { el.style.display = "none"; });
+          var sel = svg.querySelector("[data-pid='" + p.id + "']");
+          if (sel) {
+            var glow = sel.querySelector(".md-glow");
+            var pulse = sel.querySelector(".md-pulse");
+            if (glow) glow.setAttribute("opacity", "0.7");
+            if (pulse) pulse.style.display = "";
+          }
+        }
+
+        // Fire on image load, resize, and after a short delay
+        if (image.complete) {
+          renderPinpoints();
+        } else {
+          image.addEventListener("load", renderPinpoints);
+        }
+        window.addEventListener("resize", renderPinpoints);
+        setTimeout(renderPinpoints, 300);
+      }
+
+      // Quick-reference sidebar clicks
+      document.querySelectorAll("[data-quick-ref]").forEach(function(el) {
+        el.addEventListener("click", function() {
+          // Clear previous active
+          var root = this.closest("[data-module-diagram]");
+          root.querySelectorAll("[data-quick-ref].active").forEach(function(e) { e.classList.remove("active"); });
+          this.classList.add("active");
+
+          var pid = this.getAttribute("data-quick-ref");
+
+          var pinpoints = [];
+          try {
+            pinpoints = JSON.parse(root.getAttribute("data-module-diagram-pinpoints") || "[]");
+          } catch(e) {}
+
+          var p = pinpoints.find(function(pp) { return pp.id === pid; });
+          if (!p) return;
+
+          var detailTitle = root.querySelector("[data-module-diagram-target='detailTitle']");
+          var detailBody = root.querySelector("[data-module-diagram-target='detailBody']");
+          var detailPanel = root.querySelector("[data-module-diagram-target='detailPanel']");
+          if (detailTitle) detailTitle.textContent = p.label || "(unnamed)";
+          if (detailBody) detailBody.textContent = p.description || "No additional details.";
+          if (detailPanel) detailPanel.classList.add("active");
+
+          // Flash the dot on the canvas — glow + pulse briefly
+          var svg = root.querySelector("[data-module-diagram-target='svg']");
+          if (!svg) return;
+
+          // Clear all
+          svg.querySelectorAll(".md-glow").forEach(function(el) { el.setAttribute("opacity", "0"); });
+          svg.querySelectorAll(".md-pulse").forEach(function(el) { el.style.display = "none"; });
+
+          var sel = svg.querySelector("[data-pid='" + pid + "']");
+          if (sel) {
+            var glow = sel.querySelector(".md-glow");
+            var pulse = sel.querySelector(".md-pulse");
+            if (glow) glow.setAttribute("opacity", "0.9");
+            if (pulse) pulse.style.display = "";
+            // Flash: 3 pulses then fade
+            var count = 0;
+            var flash = setInterval(function() {
+              count++;
+              if (count >= 6) {
+                clearInterval(flash);
+                if (glow) glow.setAttribute("opacity", "0");
+                if (pulse) pulse.style.display = "none";
+              } else if (count % 2 === 0) {
+                if (glow) glow.setAttribute("opacity", "0.9");
+                if (pulse) pulse.style.display = "";
+              } else {
+                if (glow) glow.setAttribute("opacity", "0");
+                if (pulse) pulse.style.display = "none";
+              }
+            }, 350);
+          }
+        });
+      });
+
+      // Init each diagram
+      document.querySelectorAll("[data-module-diagram]").forEach(initDiagram);
+    })();
+  </script>
+<% else %>
+  <div class="alert alert-warning mb-0">No image has been uploaded for this diagram yet.</div>
+<% end %>

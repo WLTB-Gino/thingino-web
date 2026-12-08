@@ -1,0 +1,21 @@
+<article class="devise">
+  <header>
+    <h2><%= t("devise.sessions.sign_in_as_#{resource_name}") %></h2>
+  </header>
+
+  <%= bootstrap_form_for resource, as: resource_name, url: session_path(resource_name) do |f| %>
+    <%= render partial: '/shared/form_errors', locals: { errors: f.object.errors } if f.object&.errors.any? %>
+
+    <div class="row">
+      <div class="col-lg-8 mb-3">
+        <%= f.email_field :email, minlength: 5, autofocus: true, autocomplete: 'email', required: true %>
+        <%= f.password_field :password, minlength: @minimum_password_length, autocomplete: 'current-password', required: true %>
+        <%#= f.check_box :remember_me if devise_mapping.rememberable? %>
+        <%= f.submit t('devise.sessions.sign_in_button'), class: 'btn btn-primary' %>
+      </div>
+      <div class="col-lg-4 mb-3">
+        <%= render 'devise/shared/links' %>
+      </div>
+    </div>
+  <% end %>
+</article>

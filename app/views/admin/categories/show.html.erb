@@ -1,0 +1,9 @@
+<div class="container">
+  <h1><%= @category.name %></h1>
+
+  <div class="list-group">
+    <% @pages.each do |page| %>
+      <%= link_to page.title, page_path(page), class: "list-group-item list-group-item-action" %>
+    <% end %>
+  </div>
+</div>

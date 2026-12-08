@@ -1,0 +1,113 @@
+<article class="mb-5">
+  <header class="mb-4">
+    <h1 class="mb-3 text-orange">Thingino Firmware Installation Methods</h1>
+    <p>This guide provides detailed instructions on various methods to install Thingino firmware on your device.
+    Please read through the methods carefully and choose the one that best suits your needs and technical skills.</p>
+  </header>
+
+  <div class="row mb-3">
+    <div class="col">
+      <%= image_tag "installation-programmer-adapter.png", alt: "Programmer with adapter", class: "img-fluid" %>
+    </div>
+    <div class="col">
+      <h3 class="text-white">Off-board</h3>
+      <p>Desolder the flash chip and reprogram it in a programmer.</p>
+      <p>Requirements:</p>
+      <ul>
+        <li>Soldering station</li>
+        <li>CH341a programmer</li>
+        <li>SOIC8 chip adapter</li>
+        <li>Soldering skills</li>
+      </ul>
+      <div class="alert alert-success" role="alert">
+        <p class="mb-0">This method provides the most reliable way to install Thingino firmware, and is the only official method that guarantees a successful installation.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col">
+      <%= image_tag "installation-programmer-clip.png", alt: "Programmer with clip", class: "img-fluid" %>
+    </div>
+    <div class="col">
+      <h3 class="text-white">In-circuit</h3>
+      <p>Connect to the flash chip while it is still soldered to the board and reprogram it.</p>
+      <p>Requirements:</p>
+      <ul>
+        <li><a href="https://github.com/themactep/thingino-firmware/wiki/CH341a-programmer">CH341a programmer</a></li>
+        <li>SOIC8 programming clip</li>
+        <li>Patience and steady hands</li>
+      </ul>
+      <p>Cons:</p>
+      <ul>
+        <li>It works for most cameras but not all.</li>
+        <li>Incorrect connections may damage the camera.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col">
+      <%= image_tag "installation-serial-connection.png", alt: "Programming via serial connection", class: "img-fluid" %>
+    </div>
+    <div class="col">
+      <h3 class="text-white">Via serial connection</h3>
+      <p>Connect to the camera's UART port and reprogram the flash chip using U-Boot commands.</p>
+      <p>Requirements:</p>
+      <ul>
+        <li>UART adapter</li>
+        <li>Jumper wires</li>
+        <li>Terminal software (e.g., PuTTY, minicom)</li>
+      </ul>
+      <p>Cons:</p>
+      <ul>
+        <li>Stock bootloader should be accessible and support serial upload.</li>
+        <li>Incorrect connections may damage the camera.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col">
+      <%= image_tag "installation-usb-cloner.png", alt: "Programming via USB Cloner tool", class: "img-fluid" %>
+    </div>
+    <div class="col">
+      <h3 class="text-white">Over USB port with Cloner tool</h3>
+      <p>Connect to the camera's USB port and reprogram the flash chip using the Ingenic USB Cloner tool.</p>
+      <p>Requirements:</p>
+      <ul>
+        <li>USB OTG cable with data lines</li>
+        <li><a href="https://github.com/themactep/thingino-firmware/wiki/Ingenic-USB-Cloner">Ingenic USB Cloner tool</a></li>
+      </ul>
+      <p>Cons:</p>
+      <ul>
+        <li>Works only on specific camera models.</li>
+        <li>Does not work on cameras with USB wireless modules.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col">
+      <%= image_tag "installation-sd-card.png", alt: "Programming from an SD card", class: "img-fluid" %>
+    </div>
+    <div class="col">
+      <h3 class="text-white">From an SD card with a No-Tool Installer</h3>
+      <p>Insert the SD card into the camera and power it on. The camera will automatically detect the firmware file and start the installation process.</p>
+      <p>Requirements:</p>
+      <ul>
+        <li>FAT32 formatted SD card</li>
+        <li><a href="https://github.com/themactep/thingino-firmware/wiki/Installation:-No-Tool-Methods">No-Tool Installer</a> for your camera</li>
+      </ul>
+      <p>Cons:</p>
+      <ul>
+        <li>Camera must have an SD card slot.</li>
+        <li>Stock firmware must support SD card installation.</li>
+      </ul>
+    </div>
+  </div>
+
+  </footer class="text-muted">
+    <p><i>Last updated: November 2025</i></p>
+  </footer>
+</article>

@@ -1,0 +1,554 @@
+<%= bootstrap_form_for [@camera, @module_diagram], url: @module_diagram.persisted? ?
+      admin_camera_module_diagram_path(@camera, @module_diagram) :
+      admin_camera_module_diagrams_path(@camera) do |f| %>
+  <div class="admin-camera-form card border-0 shadow-sm">
+    <div class="card-body">
+      <h2 class="h5 mb-3">Diagram Details</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><%= f.text_field :title %></div>
+        <div class="col-md-6"><%= f.text_area :description, rows: 2 %></div>
+      </div>
+
+      <div class="mb-4">
+        <%= f.file_field :image, accept: "image/jpeg,image/png,image/webp",
+              label: "Module Image",
+              data: { pinpoint_picker_target: "fileInput" } %>
+        <% if @module_diagram.image.attached? %>
+          <div class="mt-2 text-muted small">Current image: <%= @module_diagram.image.filename %></div>
+        <% end %>
+      </div>
+
+      <!-- Interactive Pinpoint Picker -->
+      <h2 class="h5 mb-2">Pinpoints <small class="text-muted">— click on the image to place</small></h2>
+
+      <div id="pinpoint-picker"
+           data-controller="pinpoint-picker"
+           data-pinpoint-picker-existing-value="<%= (@module_diagram.pinpoints || []).to_json %>">
+        <% if @module_diagram.image.attached? %>
+          <div class="pinpoint-picker-canvas">
+            <%= image_tag @module_diagram.image,
+                  class: "pinpoint-picker-image",
+                  alt: "Click to place pinpoints",
+                  data: { pinpoint_picker_target: "image" } %>
+            <svg class="pinpoint-picker-overlay"
+                 data-pinpoint-picker-target="svg"></svg>
+            <div class="pinpoint-picker-crosshair"
+                 data-pinpoint-picker-target="crosshair"></div>
+            <div class="pinpoint-picker-coords"
+                 data-pinpoint-picker-target="coords"></div>
+          </div>
+          <div class="mt-2 small text-muted d-flex justify-content-between align-items-center">
+            <span>
+              <span data-pinpoint-picker-target="pointCount">0</span> pinpoints placed &mdash;
+              click image to add, drag dots to move, double-click dot to remove.
+            </span>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+                    data-action="pinpoint-picker#clearAll">Clear All</button>
+          </div>
+        <% else %>
+          <div class="alert alert-secondary text-center py-5">
+            Upload an image first to start placing pinpoints.
+          </div>
+        <% end %>
+
+        <div class="pinpoint-entries mt-3" data-pinpoint-picker-target="entryList">
+          <!-- Compact table rendered by JS -->
+        </div>
+
+        <details class="mt-3 border rounded p-3">
+          <summary class="fw-semibold text-secondary">Text editor — export / import pinpoints</summary>
+          <p class="small text-muted mt-2 mb-1">
+            Pinpoints are stored as JSON. Edit the list below, then press
+            <strong>Apply to diagram</strong> (or just save), and use
+            <strong>Copy</strong> / <strong>Download</strong> to export for local editing.
+          </p>
+          <p class="small text-muted mb-2">
+            Format: <code>[{"id":"pin-1","label":"3V3","description":"Power","x":10.0,"y":20.0,"color":"#ff8800"}]</code>
+          </p>
+          <textarea class="form-control font-monospace small"
+                    rows="12"
+                    spellcheck="false"
+                    aria-label="Pinpoints JSON"
+                    data-pinpoint-picker-target="textEditor"></textarea>
+          <div class="small text-danger mt-1 d-none" data-pinpoint-picker-target="textError"></div>
+          <div class="small text-success mt-1" data-pinpoint-picker-target="textStatus"></div>
+          <div class="d-flex gap-2 mt-2 flex-wrap">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-pinpoint-text-action="sync">Refresh from diagram</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-pinpoint-text-action="apply">Apply to diagram</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-pinpoint-text-action="copy">Copy</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-pinpoint-text-action="download">Download</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <%= f.submit class: "btn btn-primary" %>
+        <%= link_to "Cancel", admin_camera_path(@camera), class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  (function() {
+    class PinpointPicker {
+      constructor(el) {
+        this.el = el;
+        this.image = el.querySelector("[data-pinpoint-picker-target='image']");
+        this.svg = el.querySelector("[data-pinpoint-picker-target='svg']");
+        this.crosshair = el.querySelector("[data-pinpoint-picker-target='crosshair']");
+        this.coords = el.querySelector("[data-pinpoint-picker-target='coords']");
+        this.pointCount = el.querySelector("[data-pinpoint-picker-target='pointCount']");
+        this.entryList = el.querySelector("[data-pinpoint-picker-target='entryList']");
+        this.textEditor = el.querySelector("[data-pinpoint-picker-target='textEditor']");
+        this.textError = el.querySelector("[data-pinpoint-picker-target='textError']");
+        this.textStatus = el.querySelector("[data-pinpoint-picker-target='textStatus']");
+        this.form = el.closest("form");
+        this.textDirty = false;
+
+        // State
+        this.pinpoints = [];
+        try {
+          const existing = JSON.parse(el.getAttribute("data-pinpoint-picker-existing-value") || "[]");
+          this.pinpoints = existing.map((p, i) => ({
+            id: p.id || `pin-${i + 1}`,
+            label: p.label || "",
+            description: p.description || "",
+            x: parseFloat(p.x) || 0,
+            y: parseFloat(p.y) || 0,
+            color: p.color || "#ff8800"
+          }));
+        } catch (e) {
+          this.pinpoints = [];
+        }
+
+        this.dragIndex = -1;
+        this.nextId = this.pinpoints.length + 1;
+
+        if (this.image) {
+          this.image.addEventListener("click", (e) => this.onClick(e));
+          this.image.addEventListener("mousemove", (e) => this.onMouseMove(e));
+          this.image.addEventListener("mouseleave", () => this.onMouseLeave());
+          this.svg.addEventListener("mousedown", (e) => this.onDotMouseDown(e));
+          this.svg.addEventListener("dblclick", (e) => this.onDotDblClick(e));
+          this.svg.addEventListener("contextmenu", (e) => e.preventDefault());
+          document.addEventListener("mousemove", (e) => this.onDocMouseMove(e));
+          document.addEventListener("mouseup", (e) => this.onDocMouseUp(e));
+          window.addEventListener("resize", () => this.render());
+          const obs = new ResizeObserver(() => this.render());
+          obs.observe(this.image);
+          this.render();
+        }
+
+        this.renderEntries();
+
+        if (this.textEditor) {
+          this.syncText();
+          this.textEditor.addEventListener("input", () => {
+            this.textDirty = true;
+            this.clearTextError();
+          });
+        }
+        if (this.form) {
+          this.form.addEventListener("submit", (e) => this.onSubmit(e));
+        }
+      }
+
+      // ── Image click → add pinpoint ────────────────────────────
+      onClick(e) {
+        const rect = this.image.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+        const yPct = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+
+        const p = {
+          id: `pin-${this.nextId++}`,
+          label: "",
+          description: "",
+          x: parseFloat(xPct),
+          y: parseFloat(yPct),
+          color: "#ff8800"
+        };
+        this.pinpoints.push(p);
+        this.render();
+        this.renderEntries();
+        this.highlightEntry(this.pinpoints.length - 1);
+      }
+
+      onMouseMove(e) {
+        const rect = this.image.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+        const yPct = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+
+        this.crosshair.style.left = e.clientX - rect.left + "px";
+        this.crosshair.style.top = e.clientY - rect.top + "px";
+        this.crosshair.style.display = "block";
+        this.coords.textContent = `${xPct}%, ${yPct}%`;
+        this.coords.style.left = (e.clientX - rect.left + 18) + "px";
+        this.coords.style.top = (e.clientY - rect.top - 24) + "px";
+        this.coords.style.display = "block";
+      }
+
+      onMouseLeave() {
+        this.crosshair.style.display = "none";
+        this.coords.style.display = "none";
+      }
+
+      // ── Dot dragging ──────────────────────────────────────────
+      onDotMouseDown(e) {
+        const dot = e.target.closest("[data-pidx]");
+        if (!dot) return;
+        e.preventDefault();
+        this.dragIndex = parseInt(dot.getAttribute("data-pidx"));
+      }
+
+      onDocMouseMove(e) {
+        if (this.dragIndex < 0) return;
+        e.preventDefault();
+        const rect = this.image.getBoundingClientRect();
+        const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width * 100)));
+        const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height * 100)));
+        this.pinpoints[this.dragIndex].x = parseFloat(xPct.toFixed(1));
+        this.pinpoints[this.dragIndex].y = parseFloat(yPct.toFixed(1));
+        this.render();
+        this.updateEntryFields(this.dragIndex);
+      }
+
+      onDocMouseUp(e) {
+        this.dragIndex = -1;
+      }
+
+      // ── Double-click / right-click dot → remove ───────────────
+      onDotDblClick(e) {
+        const dot = e.target.closest("[data-pidx]");
+        if (!dot) return;
+        const idx = parseInt(dot.getAttribute("data-pidx"));
+        this.pinpoints.splice(idx, 1);
+        this.render();
+        this.renderEntries();
+      }
+
+      // ── Render SVG dots ───────────────────────────────────────
+      render() {
+        if (!this.image) return;
+        const rect = this.image.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w === 0 || h === 0) return;
+
+        this.svg.setAttribute("width", w);
+        this.svg.setAttribute("height", h);
+        this.svg.style.width = w + "px";
+        this.svg.style.height = h + "px";
+        this.svg.innerHTML = "";
+
+        this.pinpoints.forEach((p, i) => {
+          const px = (p.x / 100) * w;
+          const py = (p.y / 100) * h;
+          const color = p.color || "#ff8800";
+
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("data-pidx", i);
+          g.style.cursor = "grab";
+
+          // Outer ring
+          const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          ring.setAttribute("cx", px); ring.setAttribute("cy", py);
+          ring.setAttribute("r", 16); ring.setAttribute("fill", "none");
+          ring.setAttribute("stroke", color); ring.setAttribute("stroke-width", "2.5");
+          ring.setAttribute("opacity", "0.7");
+          g.appendChild(ring);
+
+          // Dot
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", px); dot.setAttribute("cy", py);
+          dot.setAttribute("r", 7); dot.setAttribute("fill", color);
+          dot.setAttribute("stroke", "#fff"); dot.setAttribute("stroke-width", "2");
+          g.appendChild(dot);
+
+          // Index label
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          label.setAttribute("x", px); label.setAttribute("y", py + 4);
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-size", "9"); label.setAttribute("fill", "#fff");
+          label.setAttribute("font-weight", "bold");
+          label.setAttribute("pointer-events", "none");
+          label.textContent = i + 1;
+          g.appendChild(label);
+
+          this.svg.appendChild(g);
+        });
+
+        if (this.pointCount) this.pointCount.textContent = this.pinpoints.length;
+      }
+
+      // ── Render entry table ───────────────────────────────────
+      renderEntries() {
+        this.syncText();
+        this.entryList.innerHTML = "";
+
+        if (this.pinpoints.length === 0) {
+          this.entryList.innerHTML = '<div class="text-muted small">No pinpoints yet. Click on the image to add them.</div>';
+          return;
+        }
+
+        const table = document.createElement("table");
+        table.className = "table table-sm pinpoint-table admin-cameras-table mb-0";
+        table.innerHTML = `
+          <thead><tr>
+            <th style="width:28px">#</th>
+            <th>ID</th>
+            <th>Label</th>
+            <th style="width:58px">X%</th>
+            <th style="width:58px">Y%</th>
+            <th style="width:42px">Color</th>
+            <th>Description</th>
+            <th style="width:28px"></th>
+          </tr></thead>
+          <tbody></tbody>
+        `;
+        const tbody = table.querySelector("tbody");
+
+        this.pinpoints.forEach((p, i) => {
+          const tr = document.createElement("tr");
+          tr.setAttribute("data-pidx", i);
+          tr.innerHTML = `
+            <td class="text-center"><span class="pinpoint-swatch" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.color};"></span></td>
+            <td><input type="text" class="form-control form-control-sm form-control-plaintext px-1" name="module_diagram[pinpoints][][id]"
+                       value="${this.esc(p.id)}" data-field="id" data-idx="${i}" placeholder="id" style="min-width:80px"></td>
+            <td><input type="text" class="form-control form-control-sm form-control-plaintext px-1" name="module_diagram[pinpoints][][label]"
+                       value="${this.esc(p.label)}" data-field="label" data-idx="${i}" placeholder="label" style="min-width:90px"></td>
+            <td><input type="number" class="form-control form-control-sm form-control-plaintext px-1 pinpoint-coord-x" name="module_diagram[pinpoints][][x]"
+                       value="${p.x}" data-field="x" data-idx="${i}" step="0.1" min="0" max="100" style="width:52px"></td>
+            <td><input type="number" class="form-control form-control-sm form-control-plaintext px-1 pinpoint-coord-y" name="module_diagram[pinpoints][][y]"
+                       value="${p.y}" data-field="y" data-idx="${i}" step="0.1" min="0" max="100" style="width:52px"></td>
+            <td><input type="color" class="form-control form-control-sm form-control-color mx-auto" name="module_diagram[pinpoints][][color]"
+                       value="${p.color}" data-field="color" data-idx="${i}" style="width:32px;height:26px"></td>
+            <td><input type="text" class="form-control form-control-sm form-control-plaintext px-1" name="module_diagram[pinpoints][][description]"
+                       value="${this.esc(p.description)}" data-field="description" data-idx="${i}" placeholder="description"></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger border-0 px-1 py-0 remove-btn" data-remove="${i}" title="Remove">&times;</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        this.entryList.appendChild(table);
+
+        // Wire field changes
+        this.entryList.querySelectorAll("[data-field]").forEach(input => {
+          input.addEventListener("input", (e) => {
+            const idx = parseInt(e.target.getAttribute("data-idx"));
+            const field = e.target.getAttribute("data-field");
+            if (field === "x" || field === "y") {
+              this.pinpoints[idx][field] = parseFloat(e.target.value) || 0;
+            } else {
+              this.pinpoints[idx][field] = e.target.value;
+            }
+            this.render();
+            if (field === "color") {
+              const tr = this.entryList.querySelector(`[data-pidx="${idx}"]`);
+              if (tr) {
+                const swatch = tr.querySelector(".pinpoint-swatch");
+                if (swatch) swatch.style.background = e.target.value;
+              }
+            }
+            this.syncText();
+          });
+        });
+
+        // Wire remove buttons
+        this.entryList.querySelectorAll(".remove-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            const idx = parseInt(e.target.getAttribute("data-remove"));
+            this.pinpoints.splice(idx, 1);
+            this.render();
+            this.renderEntries();
+          });
+        });
+
+        // Hover row → highlight dot
+        this.entryList.querySelectorAll("tbody tr").forEach(tr => {
+          tr.addEventListener("mouseenter", () => {
+            const idx = parseInt(tr.getAttribute("data-pidx"));
+            this.highlightDot(idx);
+          });
+          tr.addEventListener("mouseleave", () => {
+            this.unhighlightDots();
+          });
+        });
+      }
+
+      // ── Update coordinate fields for a dragged dot ────────────
+      updateEntryFields(idx) {
+        const tr = this.entryList.querySelector(`[data-pidx="${idx}"]`);
+        if (!tr) return;
+        const xInput = tr.querySelector("[data-field='x']");
+        const yInput = tr.querySelector("[data-field='y']");
+        if (xInput) xInput.value = this.pinpoints[idx].x;
+        if (yInput) yInput.value = this.pinpoints[idx].y;
+        this.syncText();
+      }
+
+      // ── Highlight ─────────────────────────────────────────────
+      highlightEntry(idx) {
+        const tr = this.entryList.querySelector(`[data-pidx="${idx}"]`);
+        if (tr) {
+          tr.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          tr.style.outline = "2px solid #ff8800";
+          tr.style.outlineOffset = "-1px";
+          setTimeout(() => { tr.style.outline = ""; }, 2000);
+        }
+        this.highlightDot(idx);
+      }
+
+      highlightDot(idx) {
+        this.svg.querySelectorAll("[data-pidx]").forEach(g => {
+          g.querySelector("circle:first-of-type").setAttribute("stroke-width", "2.5");
+          g.querySelector("circle:first-of-type").setAttribute("opacity", "0.7");
+        });
+        const g = this.svg.querySelector(`[data-pidx="${idx}"]`);
+        if (g) {
+          const ring = g.querySelector("circle:first-of-type");
+          if (ring) { ring.setAttribute("stroke-width", "4"); ring.setAttribute("opacity", "1"); }
+        }
+      }
+
+      unhighlightDots() {
+        this.svg.querySelectorAll("[data-pidx]").forEach(g => {
+          g.querySelector("circle:first-of-type").setAttribute("stroke-width", "2.5");
+          g.querySelector("circle:first-of-type").setAttribute("opacity", "0.7");
+        });
+      }
+
+      // ── Clear all ─────────────────────────────────────────────
+      clearAll() {
+        if (!confirm("Remove all pinpoints?")) return;
+        this.pinpoints = [];
+        this.nextId = 1;
+        this.render();
+        this.renderEntries();
+      }
+
+      // ── Text editor (export / import) ─────────────────────────
+      syncText(force = false) {
+        if (!this.textEditor) return;
+        if (!force && this.textDirty) return;
+        this.textEditor.value = JSON.stringify(this.pinpoints, null, 2);
+        this.textDirty = false;
+        this.clearTextError();
+      }
+
+      parseText() {
+        const raw = (this.textEditor?.value || "").trim();
+        if (raw === "") {
+          this.pinpoints = [];
+          this.nextId = 1;
+          return true;
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (e) {
+          return false;
+        }
+        if (!Array.isArray(parsed)) return false;
+
+        this.pinpoints = parsed.map((p, i) => ({
+          id: p.id || `pin-${i + 1}`,
+          label: p.label || "",
+          description: p.description || "",
+          x: parseFloat(p.x) || 0,
+          y: parseFloat(p.y) || 0,
+          color: p.color || "#ff8800"
+        }));
+        this.nextId = this.pinpoints.length + 1;
+        return true;
+      }
+
+      applyText(scroll = false) {
+        if (!this.parseText()) {
+          this.showTextError("Invalid JSON. Pinpoints must be an array of objects.");
+          return false;
+        }
+        this.render();
+        this.renderEntries();
+        this.syncText(true);
+        if (scroll && this.textEditor) {
+          this.textEditor.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        return true;
+      }
+
+      showTextError(msg) {
+        if (this.textError) {
+          this.textError.textContent = msg;
+          this.textError.classList.remove("d-none");
+        }
+      }
+
+      clearTextError() {
+        if (this.textError) {
+          this.textError.textContent = "";
+          this.textError.classList.add("d-none");
+        }
+      }
+
+      flashTextStatus(msg) {
+        if (!this.textStatus) return;
+        this.textStatus.textContent = msg;
+        clearTimeout(this._statusTimer);
+        this._statusTimer = setTimeout(() => { this.textStatus.textContent = ""; }, 2500);
+      }
+
+      copyText() {
+        if (!this.textEditor) return;
+        const done = () => this.flashTextStatus("Copied to clipboard.");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(this.textEditor.value).then(done).catch(() => {
+            this.textEditor.select();
+            document.execCommand("copy");
+            done();
+          });
+        } else {
+          this.textEditor.select();
+          document.execCommand("copy");
+          done();
+        }
+      }
+
+      downloadText() {
+        if (!this.textEditor) return;
+        const blob = new Blob([this.textEditor.value], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "module_diagram_pinpoints.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      onSubmit(e) {
+        if (!this.textDirty || !this.textEditor) return;
+        if (!this.applyText(false)) {
+          e.preventDefault();
+          this.textEditor.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+
+      esc(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+    }
+
+    const el = document.getElementById("pinpoint-picker");
+    if (el) {
+      const picker = new PinpointPicker(el);
+      // Expose clearAll for the button
+      el.querySelector("[data-action='pinpoint-picker#clearAll']")?.addEventListener("click", () => picker.clearAll());
+      el.querySelector("[data-pinpoint-text-action='sync']")?.addEventListener("click", () => picker.syncText(true));
+      el.querySelector("[data-pinpoint-text-action='apply']")?.addEventListener("click", () => picker.applyText(true));
+      el.querySelector("[data-pinpoint-text-action='copy']")?.addEventListener("click", () => picker.copyText());
+      el.querySelector("[data-pinpoint-text-action='download']")?.addEventListener("click", () => picker.downloadText());
+    }
+  })();
+</script>

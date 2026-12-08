@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <title><%= content_for(:title) || "Thingino" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Thingino: The open-source firmware for IP cameras based on Ingenic SoCs.">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= tag.link rel: "preload", href: image_path("logo.svg"), as: "image", type: "image/svg+xml", fetchpriority: "high" %>
+
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    </noscript>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+
+  <body class="video-backdrop-enabled">
+    <div class="video-wrapper" aria-hidden="true">
+      <video autoplay muted loop playsinline>
+        <source src="/a/video.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top site-navbar">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-3" href="/">
+          <%= image_tag "logo.svg", alt: "Thingino logo", width: 150, height: 40 %>
+          <span>Firmware for Cameras with Ingenic SoC</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav">
+            <li class="nav-item"><%= link_to "Cameras", cameras_path, class: "nav-link" %></li>
+            <li class="nav-item"><%= link_to "Installation", installation_path, class: "nav-link" %></li>
+            <li class="nav-item"><%= link_to "About", about_path, class: "nav-link" %></li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="toolsNavDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Tools
+              </a>
+              <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="toolsNavDropdown">
+                <li><%= link_to "Image Builder", "https://image-builder.thingino.com/", class: "dropdown-item" %></li>
+                <li><%= link_to "Web Flasher", "https://webflash.thingino.com/", class: "dropdown-item" %></li>
+                <li><%= link_to "Buildscope", "https://buildscope.thingino.com/", class: "dropdown-item" %></li>
+                <li><%= link_to "Latency Timer", timer_path, class: "dropdown-item" %></li>
+                <li><%= link_to "Flash Partitions Calculator", mtdcalc_path, class: "dropdown-item" %></li>
+                <li><%= link_to "Memory Calculator", ramcalc_path, class: "dropdown-item" %></li>
+                <li><%= link_to "USB Cloner Guide", cloner_path, class: "dropdown-item" %></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <%= yield %>
+    </main>
+
+    <footer class="py-4 mt-5 bg-dark text-light">
+      <div class="container small">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4 text-center text-md-start">
+          <div class="col">
+            <p class="mb-1"><%= link_to "About", about_path %></p>
+            <p class="mb-1"><%= link_to "GitHub Repository", "https://github.com/themactep/thingino-firmware" %></p>
+            <p class="mb-1"><%= link_to "Project Wiki", "https://github.com/themactep/thingino-firmware/wiki" %></p>
+          </div>
+          <div class="col">
+            <p class="mb-1"><%= link_to "Image Builder", "https://image-builder.thingino.com/" %></p>
+            <p class="mb-1"><%= link_to "Web Flasher", "https://webflash.thingino.com/" %></p>
+            <p class="mb-1"><%= link_to "USB Cloner Guide", cloner_path %></p>
+          </div>
+          <div class="col">
+            <p class="mb-1"><%= link_to "Flash Partitions Calculator", mtdcalc_path %></p>
+            <p class="mb-1"><%= link_to "Memory Calculator", ramcalc_path %></p>
+            <p class="mb-1"><%= link_to "Latency Timer", timer_path %></p>
+          </div>
+          <div class="col">
+            <p class="mb-1"><%= link_to "Discord Server", "https://discord.gg/bw8AVjS4ZZ" %></p>
+            <p class="mb-1"><%= link_to "Telegram User Group", "https://t.me/thingino" %></p>
+            <p class="mb-1"><%= link_to "Buildscope", "https://buildscope.thingino.com/" %></p>
+          </div>
+        </div>
+        <p class="mt-3 mb-0 text-center">&copy; 2024-<%= Date.today.year %> Thingino authors. | <%= link_to "π", admin_root_path %></p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN" crossorigin="anonymous" defer></script>
+    <%= javascript_include_tag "camera_modals.min", "data-turbo-track": "reload", defer: true %>
+    <%= javascript_include_tag "camera_filters.min", "data-turbo-track": "reload", defer: true %>
+    <%= javascript_include_tag "card_marquee.min", "data-turbo-track": "reload", defer: true %>
+    <%= javascript_include_tag "header_transition.min", "data-turbo-track": "reload", defer: true %>
+    <%= javascript_include_tag "static_tools.min", "data-turbo-track": "reload", defer: true %>
+  </body>
+</html>

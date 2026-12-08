@@ -1,0 +1,8 @@
+<div class="alert alert-danger form-errors">
+  <%= I18n.t("errors.messages.not_saved") %>
+  <ol>
+    <% errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ol>
+</div>

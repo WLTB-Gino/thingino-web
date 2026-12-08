@@ -1,0 +1,9 @@
+<div class="alert alert-danger form-errors">
+  <h3><%= t('form.errors.title') %></h3>
+  <p><%= t('form.errors.text') %></p>
+  <ol>
+    <% errors.full_messages.each do |error_message| %>
+      <li><%= raw error_message %></li>
+    <% end %>
+  </ol>
+</div>

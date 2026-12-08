@@ -1,0 +1,39 @@
+<%= link_to "← Back to Camera", admin_camera_path(@camera), class: "btn btn-outline-secondary btn-sm mb-3" %>
+
+<h1><%= @module_diagram.title %></h1>
+
+<% if @module_diagram.description.present? %>
+  <p><%= @module_diagram.description %></p>
+<% end %>
+
+<% if @module_diagram.image.attached? %>
+  <div class="mb-4">
+    <%= image_tag @module_diagram.image, class: "img-fluid rounded", style: "max-height: 400px;" %>
+  </div>
+<% end %>
+
+<h2 class="h5">Pinpoints</h2>
+<% if @module_diagram.pinpoints.any? %>
+  <table class="table table-sm admin-cameras-table">
+    <thead><tr><th>ID</th><th>Label</th><th>X%</th><th>Y%</th><th>Color</th><th>Description</th></tr></thead>
+    <tbody>
+      <% @module_diagram.pinpoints.each do |p| %>
+        <tr>
+          <td><code><%= p["id"] %></code></td>
+          <td><%= p["label"] %></td>
+          <td><%= p["x"] %></td>
+          <td><%= p["y"] %></td>
+          <td><span style="display:inline-block;width:16px;height:16px;background:<%= p["color"] %>;border-radius:50%;vertical-align:middle;"></span></td>
+          <td><%= p["description"] %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="text-muted">No pinpoints defined.</p>
+<% end %>
+
+<div class="d-flex gap-2 mt-3">
+  <%= link_to "Edit", edit_admin_camera_module_diagram_path(@camera, @module_diagram), class: "btn btn-warning" %>
+  <%= link_to "All Diagrams", admin_camera_module_diagrams_path(@camera), class: "btn btn-outline-secondary" %>
+</div>

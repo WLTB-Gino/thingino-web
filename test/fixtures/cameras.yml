@@ -1,0 +1,29 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  manufacturer: MyString
+  model: MyString
+  variant: MyString
+  soc: MyString
+  image_sensor: MyString
+  wireless_module: MyString
+  ethernet: false
+  secure_boot: false
+  cloner_mode: false
+  description: MyText
+  installation: MyText
+  firmware_link: MyString
+
+two:
+  manufacturer: MyString
+  model: MyString
+  variant: MyString
+  soc: MyString
+  image_sensor: MyString
+  wireless_module: MyString
+  ethernet: false
+  secure_boot: false
+  cloner_mode: false
+  description: MyText
+  installation: MyText
+  firmware_link: MyString

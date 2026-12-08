@@ -1,0 +1,31 @@
+<%= link_to "← Back to cameras", cameras_path, class: "btn btn-outline-secondary btn-sm mb-3" %>
+
+<h1 class="display-3"><%= @camera.full_name %></h1>
+
+<p class="lead"><%= @camera.hardware %></p>
+
+<%= render partial: "details", locals: { camera: @camera } %>
+
+<% if @camera.module_diagrams.any? %>
+  <section class="module-diagrams mt-5">
+    <h2 class="h4 mb-3">Interactive Module Illustrations</h2>
+    <p class="text-muted small">Hover over highlighted points to identify ports and connections. Click for details.</p>
+
+    <% @camera.module_diagrams.each do |diagram| %>
+      <div class="card mb-4" style="background-color: #1a1d25;">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #232830;">
+          <strong><%= diagram.title %></strong>
+          <% if admin_signed_in? %>
+            <%= link_to "Edit Diagram", edit_admin_camera_module_diagram_path(@camera, diagram), class: "btn btn-outline-secondary btn-sm" %>
+          <% end %>
+        </div>
+        <div class="card-body">
+          <% if diagram.description.present? %>
+            <p><%= diagram.description %></p>
+          <% end %>
+          <%= render "module_diagrams/diagram_canvas", diagram: diagram %>
+        </div>
+        </div>
+    <% end %>
+  </section>
+<% end %>

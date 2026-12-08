@@ -1,0 +1,19 @@
+<nav class="admin-nav" aria-label="Admin navigation">
+  <p class="admin-nav__heading">Manage</p>
+  <ul class="admin-nav__list">
+    <li><%= admin_nav_link "Dashboard", admin_root_path, icon: "speedometer2", controllers: %w[dashboard] %></li>
+    <li><%= admin_nav_link "Cameras", admin_cameras_path, icon: "camera-video", controllers: %w[cameras module_diagrams], badge: @pending_review_count %></li>
+    <li><%= admin_nav_link "Pages", admin_pages_path, icon: "file-earmark-text", controllers: %w[pages] %></li>
+  </ul>
+
+  <p class="admin-nav__heading">Site</p>
+  <ul class="admin-nav__list">
+    <li>
+      <%= link_to root_path, class: "admin-nav__link", target: "_blank", rel: "noopener" do %>
+        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        <span class="admin-nav__label">View site</span>
+        <span class="visually-hidden">(opens in a new tab)</span>
+      <% end %>
+    </li>
+  </ul>
+</nav>

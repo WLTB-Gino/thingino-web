@@ -1,0 +1,198 @@
+<% content_for :title, "Dashboard" %>
+
+<header class="admin-page-head">
+  <div>
+    <p class="admin-eyebrow">Overview</p>
+    <h1 class="admin-page-title">Dashboard</h1>
+    <p class="admin-page-subtitle">Catalog health, review queue, and quick actions.</p>
+  </div>
+  <div class="admin-page-actions">
+    <%= link_to new_admin_camera_path, class: "btn btn-primary" do %>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add camera
+    <% end %>
+    <%= link_to new_admin_page_path, class: "btn btn-outline-light" do %>
+      <i class="bi bi-file-earmark-plus" aria-hidden="true"></i> New page
+    <% end %>
+  </div>
+</header>
+
+<section class="admin-stats" aria-label="Catalog summary">
+  <%= link_to admin_cameras_path, class: "admin-stat" do %>
+    <span class="admin-stat__icon"><i class="bi bi-camera-video" aria-hidden="true"></i></span>
+    <span class="admin-stat__value"><%= number_with_delimiter(@total_cameras) %></span>
+    <span class="admin-stat__label"><%= "Camera".pluralize(@total_cameras) %></span>
+    <span class="admin-stat__meta"><%= number_with_delimiter(@confirmed_cameras) %> confirmed</span>
+  <% end %>
+
+  <%= link_to admin_cameras_path, class: "admin-stat admin-stat--warning" do %>
+    <span class="admin-stat__icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+    <span class="admin-stat__value"><%= number_with_delimiter(@pending_review_count) %></span>
+    <span class="admin-stat__label">Awaiting review</span>
+    <span class="admin-stat__meta">Needs confirmation</span>
+  <% end %>
+
+  <%= link_to admin_pages_path, class: "admin-stat admin-stat--good" do %>
+    <span class="admin-stat__icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+    <span class="admin-stat__value"><%= number_with_delimiter(@pages_count) %></span>
+    <span class="admin-stat__label"><%= "Page".pluralize(@pages_count) %></span>
+    <span class="admin-stat__meta">Markdown content</span>
+  <% end %>
+
+  <div class="admin-stat">
+    <span class="admin-stat__icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+    <span class="admin-stat__value"><%= number_with_delimiter(@diagrams_count) %></span>
+    <span class="admin-stat__label"><%= "Module diagram".pluralize(@diagrams_count) %></span>
+    <span class="admin-stat__meta">Interactive pinpoints</span>
+  </div>
+
+  <div class="admin-stat">
+    <span class="admin-stat__icon"><i class="bi bi-cloud-arrow-down" aria-hidden="true"></i></span>
+    <span class="admin-stat__value"><%= number_with_delimiter(@firmware_builds_count) %></span>
+    <span class="admin-stat__label"><%= "Firmware link".pluralize(@firmware_builds_count) %></span>
+    <span class="admin-stat__meta"><%= @firmware_branches_count %> <%= "branch".pluralize(@firmware_branches_count) %></span>
+  </div>
+</section>
+
+<div class="admin-columns">
+  <section class="admin-panel" aria-labelledby="review-heading">
+    <div class="admin-panel__head">
+      <div>
+        <h2 id="review-heading" class="admin-panel__title">Needs review</h2>
+        <p class="admin-panel__subtitle">Imported cameras waiting for confirmation.</p>
+      </div>
+      <span class="badge rounded-pill text-bg-warning"><%= @pending_review_count %></span>
+    </div>
+
+    <% if @pending_review_cameras.any? %>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <caption class="visually-hidden">Cameras awaiting review</caption>
+          <thead>
+            <tr>
+              <th scope="col">Camera</th>
+              <th scope="col">Updated</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @pending_review_cameras.each do |camera| %>
+              <tr>
+                <th scope="row">
+                  <span class="admin-media">
+                    <%= image_tag camera_image_src(camera, width: 96, height: 96), alt: "", class: "admin-media__img", loading: "lazy" %>
+                    <span class="admin-media__body">
+                      <%= link_to camera.full_name, admin_camera_path(camera) %>
+                      <span class="admin-muted"><%= camera.hardware.presence || "Hardware not set" %></span>
+                    </span>
+                  </span>
+                </th>
+                <td data-label="Updated"><%= time_tag camera.updated_at, time_ago_in_words(camera.updated_at) + " ago" %></td>
+                <td data-label="Action">
+                  <%= link_to "Review", edit_admin_camera_path(camera), class: "btn btn-sm btn-warning" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="admin-empty">
+        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+        <p class="mb-0">Nothing to review. The catalog is up to date.</p>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="admin-panel" aria-labelledby="quick-heading">
+    <div class="admin-panel__head">
+      <div>
+        <h2 id="quick-heading" class="admin-panel__title">Quick actions</h2>
+        <p class="admin-panel__subtitle">Common catalog tasks.</p>
+      </div>
+    </div>
+
+    <div class="admin-quick">
+      <%= link_to new_admin_camera_path, class: "admin-quick__item" do %>
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <span>Add a camera</span>
+      <% end %>
+      <%= button_to import_from_github_admin_cameras_path, method: :post, class: "admin-quick__item", form_class: "m-0" do %>
+        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+        <span>Import missing from GitHub</span>
+      <% end %>
+      <%= button_to sync_firmware_builds_admin_cameras_path, method: :post, class: "admin-quick__item", form_class: "m-0" do %>
+        <i class="bi bi-cloud-arrow-down" aria-hidden="true"></i>
+        <span>Sync firmware builds</span>
+      <% end %>
+      <%= link_to admin_cameras_path, class: "admin-quick__item" do %>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <span>Browse all cameras</span>
+      <% end %>
+      <%= link_to new_admin_page_path, class: "admin-quick__item" do %>
+        <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>
+        <span>Write a page</span>
+      <% end %>
+    </div>
+  </section>
+</div>
+
+<section class="admin-panel" aria-labelledby="recent-heading">
+  <div class="admin-panel__head">
+    <div>
+      <h2 id="recent-heading" class="admin-panel__title">Recently updated</h2>
+      <p class="admin-panel__subtitle">The latest changes across the catalog.</p>
+    </div>
+    <%= link_to "View all", admin_cameras_path, class: "admin-panel__link" %>
+  </div>
+
+  <% if @recent_cameras.any? %>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <caption class="visually-hidden">Recently updated cameras</caption>
+        <thead>
+          <tr>
+            <th scope="col">Camera</th>
+            <th scope="col">SoC</th>
+            <th scope="col">Sensor</th>
+            <th scope="col">Status</th>
+            <th scope="col">Updated</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @recent_cameras.each do |camera| %>
+            <tr>
+              <th scope="row">
+                <span class="admin-media">
+                  <%= image_tag camera_image_src(camera, width: 96, height: 96), alt: "", class: "admin-media__img", loading: "lazy" %>
+                  <span class="admin-media__body">
+                    <%= link_to camera.full_name, admin_camera_path(camera) %>
+                    <span class="admin-muted"><%= camera.wireless_module.presence || "No Wi-Fi module" %></span>
+                  </span>
+                </span>
+              </th>
+              <td data-label="SoC"><%= camera.soc.presence || "—" %></td>
+              <td data-label="Sensor"><%= camera.image_sensor.presence || "—" %></td>
+              <td data-label="Status">
+                <% if camera.pending_review? %>
+                  <span class="badge text-bg-warning">Pending</span>
+                <% else %>
+                  <span class="badge text-bg-success">Confirmed</span>
+                <% end %>
+              </td>
+              <td data-label="Updated"><%= time_tag camera.updated_at, time_ago_in_words(camera.updated_at) + " ago" %></td>
+              <td data-label="Actions">
+                <%= link_to "Edit", edit_admin_camera_path(camera), class: "btn btn-sm btn-outline-light" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="admin-empty">
+      <i class="bi bi-inboxes" aria-hidden="true"></i>
+      <p class="mb-0">No cameras yet. Add the first one to get started.</p>
+    </div>
+  <% end %>
+</section>
