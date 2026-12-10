@@ -1,0 +1,37 @@
+---
+layout: default
+title: "IPC Flash Partitions Calculator"
+permalink: /mtdcalc.html
+use_tool_js: true
+---
+
+
+<article class="tool-page mtdcalc-page mb-5" data-tool="mtdcalc">
+  <header class="mb-4">
+    <h1 class="mb-3 text-orange">IPC Flash Partitions Calculator</h1>
+    <p>Build and sanity-check <samp>mtdparts</samp> layouts for Ingenic camera flash chips. Partition sizes accept raw bytes, hexadecimal values, or <samp>K</samp>/<samp>M</samp> suffixes.</p>
+  </header>
+
+  <div class="row">
+    <div class="col-lg-4 mb-3">
+      <label class="form-label">Total flash memory size</label>
+      <div class="btn-group d-flex mb-3" role="group" aria-label="Total flash memory size">
+        <input type="radio" class="btn-check" name="flash_size_mb" id="flash_size_mb_8" data-size="8" autocomplete="off" checked>
+        <label class="btn btn-outline-primary" for="flash_size_mb_8">8MB</label>
+        <input type="radio" class="btn-check" name="flash_size_mb" id="flash_size_mb_16" data-size="16" autocomplete="off">
+        <label class="btn btn-outline-primary" for="flash_size_mb_16">16MB</label>
+        <input type="radio" class="btn-check" name="flash_size_mb" id="flash_size_mb_32" data-size="32" autocomplete="off">
+        <label class="btn btn-outline-primary" for="flash_size_mb_32">32MB</label>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div id="oversize" class="alert alert-danger d-none">
+        <h2 class="h4 text-center mb-0">The sum of all partitions is larger than the selected flash chip.</h2>
+      </div>
+    </div>
+    <div class="col-12 mb-2" id="partitions"></div>
+  </div>
+
+  <div id="progress" class="progress mb-4 w-100"></div>
+  <div id="mtdparts" class="alert alert-info text-center font-monospace"></div>
+</article>

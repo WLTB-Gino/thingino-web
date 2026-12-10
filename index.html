@@ -1,0 +1,75 @@
+---
+layout: default
+---
+
+<section class="hero">
+  <div class="container">
+    <img src="{{ '/assets/img/logo.svg' | relative_url }}" alt="Thingino">
+    <h1>Open firmware for your Ingenic-based IP camera</h1>
+    <p class="lead">
+      Thingino replaces the vendor firmware on a growing list of Ingenic SoC cameras with a
+      fast, privacy-respecting, self-hosted stack — RTSP, ONVIF, motion detection, WebRTC
+      live view, and a clean web UI. No cloud account required.
+    </p>
+    <div class="btn-row">
+      <a class="btn" href="{{ '/cameras/' | relative_url }}">Browse supported cameras</a>
+      <a class="btn btn-outline" href="{{ '/installation.html' | relative_url }}">Installation</a>
+    </div>
+  </div>
+</section>
+
+<section class="audience">
+  <div class="container">
+    <div class="audience-grid">
+      <div class="card">
+        <h2>For users</h2>
+        <p>Your camera becomes yours again. Flash thingino and you get:</p>
+        <ul>
+          <li><strong>Local control</strong> — web UI, ONVIF, and RTSP streams that stay on your network</li>
+          <li><strong>No subscriptions</strong> — no vendor cloud, no paywall on features the hardware already has</li>
+          <li><strong>Integrations</strong> — works with Frigate, Home Assistant, VLC, anything that speaks RTSP or ONVIF</li>
+          <li><strong>Updates in place</strong> — OTA or SD-card upgrades with settings preserved</li>
+        </ul>
+        <p>
+          Check the <a href="{{ '/cameras/' | relative_url }}">camera catalog</a> for your model — the
+          icons tell you at a glance what it has (WiFi band, sensor resolution, PTZ, wired ethernet)
+          and the detail page links ready-made firmware when a build exists.
+        </p>
+      </div>
+      <div class="card">
+        <h2>For developers</h2>
+        <p>Thingino is also a build platform for Ingenic SoC hardware:</p>
+        <ul>
+          <li><strong>Profile-based builds</strong> — one defconfig + one JSON per board; pick a camera and <code>make</code></li>
+          <li><strong>The Ingenic family, T10–T41</strong> — vendor kernel + SDK, with the newer open-ISP path taking shape</li>
+          <li><strong>Satellites</strong> — <code>image-builder</code> for custom images, <code>webflash</code> for browser-based flashing, <code>buildscope</code> for size tracking</li>
+          <li><strong>Contribute a camera</strong> — a new board is a profile PR, not a rewrite</li>
+        </ul>
+        <p>
+          Start at the <a href="https://github.com/themactep/thingino-firmware">firmware repository</a>
+          and the <a href="https://github.com/themactep/thingino-firmware/wiki">wiki</a>. Camera entries
+          in this catalog are plain data files — add yours with a pull request.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="catalog" id="catalog">
+  <div class="container">
+    <div class="catalog-head">
+      <h2>Camera catalog</h2>
+      <span class="count">{{ site.cameras | where: "review_status", "confirmed" | size }} supported cameras</span>
+      <div class="btn-row">
+        <input id="filter-text" type="search" placeholder="Filter by name…" aria-label="Filter cameras">
+        <button class="btn btn-outline btn-sm" id="filter-reset" hidden>Clear filters</button>
+      </div>
+    </div>
+    {% assign confirmed = site.cameras | where: "review_status", "confirmed" | sort: "name" %}
+    <div class="camera-grid" id="camera-grid">
+      {% for cam in confirmed %}
+        {% include camera-card.html camera=cam %}
+      {% endfor %}
+    </div>
+  </div>
+</section>

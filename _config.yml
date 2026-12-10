@@ -1,0 +1,58 @@
+# Jekyll static rebuild of thingino.com
+title: Thingino
+description: >-
+  Open firmware for Ingenic-based IP cameras. A developer platform for
+  Ingenic SoC devices, and a drop-in open firmware for supported cameras.
+baseurl: ""
+url: "https://thingino.com"
+
+markdown: kramdown
+highlighter: rouge
+
+collections:
+  cameras:
+    output: true
+    permalink: /cameras/:slug/
+
+defaults:
+  - scope:
+      path: ""
+      type: cameras
+    values:
+      layout: camera
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: default
+
+exclude:
+  - tools
+  - app
+  - config
+  - test
+  - script
+  - bin
+  - lib
+  - log
+  - tmp
+  - storage
+  - vendor
+  - db
+  - public
+  - Gemfile
+  - Gemfile.lock
+  - Rakefile
+  - config.ru
+  - Dockerfile
+  - Procfile.dev
+  - node_modules
+  - "*.code-workspace"
+
+sass:
+  style: compressed
+
+# camera photos are served from /assets/img/cameras/<slug>.webp
+image_base: "/assets/img/cameras/"
+
+plugins: []

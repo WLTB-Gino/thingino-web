@@ -1,0 +1,34 @@
+{%- comment -%}
+Interactive board-diagram canvas with SVG pinpoint overlay.
+Usage: {% include diagram-canvas.html image="board.jpg" pinpoints=pinpoints-array %}
+Pinpoints: [{id, label, description, x, y, color}] with x/y in percent.
+{%- endcomment -%}
+<div class="diagram-canvas" data-diagram>
+  <img src="{{ include.image }}" alt="{{ include.alt | default: 'Board diagram' }}" data-diagram-image>
+  <svg class="pinpoints" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {%- for p in include.pinpoints -%}
+    {%- if p.label and p.label != "unknown" -%}
+    <a class="pin" data-pin-id="{{ p.id | default: forloop.index }}"
+       data-pin-label="{{ p.label | xml_escape }}"
+       {% if p.description and p.description != "" %}data-pin-desc="{{ p.description | xml_escape }}"{% endif %}
+       role="button" tabindex="0">
+      <circle cx="{{ p.x }}" cy="{{ p.y }}" r="1.6"></circle>
+    </a>
+    {%- endif -%}
+    {%- endfor -%}
+  </svg>
+  <div class="pin-tooltip" data-diagram-tooltip></div>
+</div>
+{%- comment -%} quick-reference list {%- endcomment -%}
+<ul class="quick-ref">
+  {%- assign seen = "" -%}
+  {%- for p in include.pinpoints -%}
+  {%- if p.label and p.label != "unknown" -%}
+  {%- assign pair = p.id | append: ":" | append: p.label -%}
+  {%- unless seen contains pair -%}
+  {%- assign seen = seen | append: pair | append: ";" -%}
+  <li><strong>{{ p.id | default: forloop.index }}</strong> — {{ p.label }}{% if p.description and p.description != "" %}: {{ p.description }}{% endif %}</li>
+  {%- endunless -%}
+  {%- endif -%}
+  {%- endfor -%}
+</ul>

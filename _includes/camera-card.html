@@ -1,0 +1,19 @@
+{%- comment -%} Camera card include. Usage: {% include camera-card.html camera=cam %} {%- endcomment -%}
+{%- assign cam = include.camera -%}
+<a class="camera-card{% if cam.secure_boot %} secureboot{% endif %}"
+   href="{{ cam.url | relative_url }}"
+   data-name="{{ cam.name | downcase }}"
+   data-soc="{{ cam.soc | downcase }}"
+   data-sensor="{{ cam.sensor | downcase }}"
+   data-manufacturer="{{ cam.manufacturer | downcase }}">
+  {% if cam.image %}
+  <img src="{{ '/assets/img/cameras/' | append: cam.image | relative_url }}" alt="{{ cam.name }}" loading="lazy">
+  {% else %}
+  <img src="{{ '/assets/img/camera-placeholder.svg' | relative_url }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="card-body">
+    <span class="card-title">{{ cam.name }}</span>
+    <span class="card-soc">{{ cam.soc }}{% if cam.sensor %} · {{ cam.sensor }}{% endif %}</span>
+    {% include camera-icons.html camera=cam %}
+  </div>
+</a>

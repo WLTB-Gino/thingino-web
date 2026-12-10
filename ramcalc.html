@@ -1,0 +1,59 @@
+---
+layout: default
+title: "IPC Memory Calculator"
+permalink: /ramcalc.html
+use_tool_js: true
+---
+
+
+<article class="tool-page ramcalc-page mb-5" data-tool="ramcalc">
+  <header class="mb-4">
+    <h1 class="mb-3 text-orange">IPC Memory Calculator</h1>
+    <p>Split system memory between Linux and media buffers, then copy the matching U-Boot or Linux commands straight to your clipboard.</p>
+  </header>
+
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    <div class="col">
+      <div class="mb-3">
+        <label class="form-label">Total SoC memory size</label>
+        <div class="btn-group d-flex mb-3" role="group" aria-label="Total SoC memory size">
+          <input type="radio" class="btn-check" name="totalmem" id="totalmem32" data-size="32" autocomplete="off">
+          <label class="btn btn-outline-primary" for="totalmem32">32MB</label>
+          <input type="radio" class="btn-check" name="totalmem" id="totalmem64" data-size="64" autocomplete="off" checked>
+          <label class="btn btn-outline-primary" for="totalmem64">64MB</label>
+          <input type="radio" class="btn-check" name="totalmem" id="totalmem128" data-size="128" autocomplete="off">
+          <label class="btn btn-outline-primary" for="totalmem128">128MB</label>
+          <input type="radio" class="btn-check" name="totalmem" id="totalmem256" data-size="256" autocomplete="off">
+          <label class="btn btn-outline-primary" for="totalmem256">256MB</label>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="threshold" class="form-label">Split memory as</label>
+        <input type="range" class="form-range" id="threshold" min="0" max="128">
+      </div>
+    </div>
+
+    <div class="col">
+      <dl class="row row-cols-2 mb-0">
+        <dt class="col">Total memory:</dt>
+        <dd class="col"><span id="totalmem"></span>M</dd>
+        <dt class="col">OS memory:</dt>
+        <dd class="col"><span id="osmem"></span>M@0x<span id="osmem_offset"></span></dd>
+        <dt class="col">Media memory:</dt>
+        <dd class="col"><span id="rmem"></span>M@0x<span id="rmem_offset"></span></dd>
+      </dl>
+    </div>
+
+    <div class="col">
+      <h2 class="h5">Commands to run on the camera</h2>
+      <p class="small text-muted">Click either command block to copy it.</p>
+
+      <p class="mb-1">From U-Boot shell:</p>
+      <div class="alert alert-dark font-monospace tool-page__copyable my-1" id="uboot_commands"></div>
+
+      <p class="mb-1">From Linux shell:</p>
+      <div class="alert alert-dark font-monospace tool-page__copyable my-1" id="linux_commands"></div>
+    </div>
+  </div>
+</article>

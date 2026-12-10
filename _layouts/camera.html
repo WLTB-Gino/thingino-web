@@ -1,0 +1,91 @@
+---
+layout: default
+use_diagram_js: true
+---
+
+{%- assign cam = page -%}
+<div class="container camera-page">
+  <a href="{{ '/cameras/' | relative_url }}">← Back to cameras</a>
+
+  <h1>{{ cam.name }}</h1>
+  <p class="lead">{{ cam.soc }}{% if cam.sensor %} · {{ cam.sensor }}{% if cam.sensor_mp %} ({{ cam.sensor_mp }}MP){% endif %}{% endif %}{% if cam.wifi_module %} · {{ cam.wifi_module }}{% endif %}</p>
+
+  <div class="detail-grid">
+    <div class="camera-photo">
+      {% if cam.image %}
+      <img src="{{ '/assets/img/cameras/' | append: cam.image | relative_url }}" alt="{{ cam.name }}">
+      {% endif %}
+      {% include camera-icons.html camera=cam %}
+    </div>
+
+    <div class="camera-details">
+      {% if cam.verdict %}
+      <div class="verdict-box {{ cam.verdict }}">
+        <strong>Verdict: {{ cam.verdict }}</strong>{% if cam.verdict == "terrible" %} 💩{% endif %}
+        {% if cam.verdict_reason %}<p>{{ cam.verdict_reason }}</p>{% endif %}
+      </div>
+      {% endif %}
+
+      <dl class="meta">
+        <dt>Manufacturer</dt><dd>{{ cam.manufacturer }}</dd>
+        {% if cam.model %}<dt>Model</dt><dd>{{ cam.model }}</dd>{% endif %}
+        {% if cam.variant %}<dt>Variant</dt><dd>{{ cam.variant }}</dd>{% endif %}
+        {% if cam.soc %}<dt>SoC</dt><dd>{{ cam.soc }}</dd>{% endif %}
+        {% if cam.sensor %}<dt>Image sensor</dt><dd>{{ cam.sensor }}{% if cam.sensor_mp %} ({{ cam.sensor_mp }}MP){% endif %}</dd>{% endif %}
+        {% if cam.wifi_module %}<dt>Wireless</dt><dd>{{ cam.wifi_module }}{% if cam.bands.size > 0 %} — {{ cam.bands | join: " + " }} GHz{% endif %}</dd>{% endif %}
+        <dt>Ethernet</dt><dd>{% if cam.ethernet %}Yes (wired){% else %}No{% endif %}</dd>
+        {% if cam.flash_mb %}<dt>Flash</dt><dd>{{ cam.flash_mb }} MB</dd>{% endif %}
+        {% if cam.ptz %}<dt>PTZ</dt><dd>Yes (pan/tilt)</dd>{% endif %}
+        <dt>Secure boot</dt><dd>{% if cam.secure_boot %}Yes — verify install path before flashing{% else %}No / unknown{% endif %}</dd>
+        {% if cam.cloner_mode %}<dt>Cloner mode</dt><dd>Yes (USB cloner supported)</dd>{% endif %}
+        <dt>Firmware</dt>
+        <dd>
+          {% if cam.firmware %}
+          <div class="fw-buttons">
+            {%- if cam.firmware.stable -%}
+            <a class="btn btn-sm" href="{{ cam.firmware.stable.url }}" title="Built from {{ cam.firmware.stable.release }}">Download stable <code>{{ cam.firmware.stable.release }}</code></a>
+            {%- endif -%}
+            {%- if cam.firmware.ciao -%}
+            <a class="btn btn-sm" href="{{ cam.firmware.ciao.url }}" title="Built from {{ cam.firmware.ciao.release }}">Download stable <code>{{ cam.firmware.ciao.release }}</code></a>
+            {%- endif -%}
+            {%- if cam.firmware.prerelease -%}
+            <a class="btn btn-sm btn-outline" href="{{ cam.firmware.prerelease.url }}" title="Built from {{ cam.firmware.prerelease.release }}">Development <code>{{ cam.firmware.prerelease.release }}</code></a>
+            {%- endif -%}
+          </div>
+          {% else %}
+          <span class="na">No published image — build from source or check releases</span>
+          {% endif %}
+        </dd>
+      </dl>
+
+      {% if cam.description %}
+      <section class="camera-description">
+        <h2>About this camera</h2>
+        {{ cam.description | markdownify }}
+      </section>
+      {% endif %}
+
+      {% if cam.installation %}
+      <section class="camera-installation">
+        <h2>Installation notes</h2>
+        {{ cam.installation | markdownify }}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if cam.diagrams.size > 0 %}
+  <section class="module-diagrams">
+    <h2>Board layout</h2>
+    <p class="text-muted">Hover or tap the highlighted points to identify ports and connections.</p>
+    {% for d in cam.diagrams %}
+    <div class="diagram-block">
+      <h3>{{ d.title }}</h3>
+      {% if d.description %}<p>{{ d.description }}</p>{% endif %}
+      {% capture img_url %}{{ '/assets/img/diagrams/' | append: d.image | relative_url }}{% endcapture %}
+      {% include diagram-canvas.html image=img_url pinpoints=d.pinpoints alt=d.title %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>

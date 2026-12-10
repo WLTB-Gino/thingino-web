@@ -1,0 +1,3 @@
+{% capture slug %}{{ page.slug | default: include.slug }}{% endcapture %}
+{% assign cam = site.cameras | where: "slug", slug | first %}
+{% if cam == nil %}{% assign cam = page %}{% endif %}
