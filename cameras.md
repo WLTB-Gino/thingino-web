@@ -8,12 +8,9 @@ permalink: /cameras/
 <div class="container">
   <div class="catalog-head">
     <h1>Supported cameras</h1>
-    <span class="count">{{ site.cameras | where: "review_status", "confirmed" | size }} cameras</span>
-    <div class="btn-row">
-      <input id="filter-text" type="search" placeholder="Filter by name, SoC, sensor…" aria-label="Filter cameras">
-      <button class="btn btn-outline btn-sm" id="filter-reset" hidden>Clear</button>
-    </div>
+    <span class="count" id="filter-count">{{ site.cameras | where: "review_status", "confirmed" | size }} cameras</span>
   </div>
+  {% include camera-filter.html %}
 
   <p>
     Icons on each card: <span class="cam-icon icon-band">wifi band</span> ·

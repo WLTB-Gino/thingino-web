@@ -1,0 +1,50 @@
+{%- comment -%}
+Camera filter bar, shared by the homepage catalog and /cameras/.
+Requires on the page: #camera-grid, use_filter_js: true (loads assets/js/cameras-index.js).
+Text input searches name/manufacturer/SoC/sensor/WiFi module; selects filter attributes.
+{%- endcomment -%}
+{%- assign fcameras = site.cameras | where: "review_status", "confirmed" -%}
+{%- assign fmanufacturers = fcameras | map: "manufacturer" | compact | uniq | sort -%}
+{%- assign fsocs = fcameras | map: "soc" | compact | uniq | sort -%}
+<div class="filter-bar" id="camera-filter">
+  <input id="filter-text" type="search" placeholder="Search name, sensor, WiFi module…" aria-label="Search cameras">
+  <select data-attr="manufacturer" aria-label="Filter by manufacturer">
+    <option value="">Manufacturer: any</option>
+    {%- for m in fmanufacturers -%}
+    <option value="{{ m | downcase }}">{{ m }}</option>
+    {%- endfor -%}
+  </select>
+  <select data-attr="soc" aria-label="Filter by SoC">
+    <option value="">SoC: any</option>
+    {%- for s in fsocs -%}
+    <option value="{{ s | downcase }}">{{ s }}</option>
+    {%- endfor -%}
+  </select>
+  <select data-attr="bands" data-kind-band aria-label="Filter by WiFi band">
+    <option value="">WiFi: any</option>
+    <option value="2.4">2.4 GHz</option>
+    <option value="5">5 GHz</option>
+    <option value="__dual">Dual-band</option>
+  </select>
+  <select data-attr="ethernet" data-kind-bool aria-label="Filter by ethernet">
+    <option value="">Ethernet: any</option>
+    <option value="true">Ethernet</option>
+    <option value="false">No ethernet</option>
+  </select>
+  <select data-attr="ptz" data-kind-bool aria-label="Filter by PTZ">
+    <option value="">PTZ: any</option>
+    <option value="true">PTZ</option>
+    <option value="false">Fixed lens</option>
+  </select>
+  <select data-attr="secure_boot" data-kind-bool aria-label="Filter by secure boot">
+    <option value="">Secure boot: any</option>
+    <option value="true">Secure boot</option>
+    <option value="false">No secure boot</option>
+  </select>
+  <select data-attr="cloner_mode" data-kind-bool aria-label="Filter by cloner mode">
+    <option value="">Cloner: any</option>
+    <option value="true">Cloner mode</option>
+    <option value="false">No cloner</option>
+  </select>
+  <button class="btn btn-outline btn-sm" id="filter-reset" hidden>Clear filters</button>
+</div>

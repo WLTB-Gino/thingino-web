@@ -5,7 +5,13 @@
    data-name="{{ cam.name | downcase }}"
    data-soc="{{ cam.soc | downcase }}"
    data-sensor="{{ cam.sensor | downcase }}"
-   data-manufacturer="{{ cam.manufacturer | downcase }}">
+   data-wifi="{{ cam.wifi_module | downcase }}"
+   data-manufacturer="{{ cam.manufacturer | downcase }}"
+   data-bands="{{ cam.bands | join: ' ' }}"
+   data-ethernet="{{ cam.ethernet }}"
+   data-ptz="{{ cam.ptz }}"
+   data-secure_boot="{{ cam.secure_boot }}"
+   data-cloner_mode="{{ cam.cloner_mode }}">
   {% if cam.image %}
   <img src="{{ '/assets/img/cameras/' | append: cam.image | relative_url }}" alt="{{ cam.name }}" loading="lazy">
   {% else %}

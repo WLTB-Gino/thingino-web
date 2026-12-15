@@ -40,7 +40,7 @@ for f in docs:
     if get(f"/cameras/{slug}/") != 200:
         print("PAGE FAIL", slug)
         page_fail += 1
-    if fm.get("image") and get(f"/assets/img/cameras/{fm['slug']}-card.webp") != 200:
+    if fm.get("image") and get(f"/assets/img/cameras/{fm['image']}") != 200:
         print("IMG FAIL", fm["slug"])
         img_fail += 1
 print(f"checked {len(docs)} camera pages: page_fail={page_fail} img_fail={img_fail}")

@@ -1,18 +1,19 @@
 ---
 layout: default
+use_filter_js: true
 ---
 
 <section class="hero">
   <div class="container">
-    <img src="{{ '/assets/img/logo.svg' | relative_url }}" alt="Thingino">
     <h1>Open firmware for your Ingenic-based IP camera</h1>
     <p class="lead">
-      Thingino replaces the vendor firmware on a growing list of Ingenic SoC cameras with a
-      fast, privacy-respecting, self-hosted stack — RTSP, ONVIF, motion detection, WebRTC
-      live view, and a clean web UI. No cloud account required.
+      Thingino is an open platform for IP cameras. It replaces vendor firmware with open source
+      software that runs entirely in your home — no cloud accounts, no footage leaving your
+      network unless you send it, no black boxes. What your camera sees, records, and shares
+      is your decision, not the manufacturer's.
     </p>
     <div class="btn-row">
-      <a class="btn" href="{{ '/cameras/' | relative_url }}">Browse supported cameras</a>
+      <a class="btn" href="#catalog">Browse supported cameras</a>
       <a class="btn btn-outline" href="{{ '/installation.html' | relative_url }}">Installation</a>
     </div>
   </div>
@@ -23,17 +24,16 @@ layout: default
     <div class="audience-grid">
       <div class="card">
         <h2>For users</h2>
-        <p>Your camera becomes yours again. Flash thingino and you get:</p>
+        <p>Flash thingino and the camera works for you:</p>
         <ul>
-          <li><strong>Local control</strong> — web UI, ONVIF, and RTSP streams that stay on your network</li>
-          <li><strong>No subscriptions</strong> — no vendor cloud, no paywall on features the hardware already has</li>
-          <li><strong>Integrations</strong> — works with Frigate, Home Assistant, VLC, anything that speaks RTSP or ONVIF</li>
+          <li><strong>Local control</strong> — web UI, RTSP, ONVIF, WebRTC live view, motion detection; it all runs on your network</li>
+          <li><strong>Integrations</strong> — Frigate, Home Assistant, VLC, anything that speaks RTSP or ONVIF</li>
+          <li><strong>Storage</strong> — record to SD card or your own NVR, in standard formats</li>
           <li><strong>Updates in place</strong> — OTA or SD-card upgrades with settings preserved</li>
         </ul>
         <p>
-          Check the <a href="{{ '/cameras/' | relative_url }}">camera catalog</a> for your model — the
-          icons tell you at a glance what it has (WiFi band, sensor resolution, PTZ, wired ethernet)
-          and the detail page links ready-made firmware when a build exists.
+          Each card shows what the camera offers at a glance — WiFi band, sensor, PTZ, ethernet —
+          and detail pages link ready-made firmware when a build exists.
         </p>
       </div>
       <div class="card">
@@ -59,12 +59,9 @@ layout: default
   <div class="container">
     <div class="catalog-head">
       <h2>Camera catalog</h2>
-      <span class="count">{{ site.cameras | where: "review_status", "confirmed" | size }} supported cameras</span>
-      <div class="btn-row">
-        <input id="filter-text" type="search" placeholder="Filter by name…" aria-label="Filter cameras">
-        <button class="btn btn-outline btn-sm" id="filter-reset" hidden>Clear filters</button>
-      </div>
+      <span class="count" id="filter-count">{{ site.cameras | where: "review_status", "confirmed" | size }} supported cameras</span>
     </div>
+    {% include camera-filter.html %}
     {% assign confirmed = site.cameras | where: "review_status", "confirmed" | sort: "name" %}
     <div class="camera-grid" id="camera-grid">
       {% for cam in confirmed %}
